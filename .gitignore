@@ -1,0 +1,108 @@
+
+# ==============================
+# Python Cache
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==============================
+# Virtual Environments
+# ==============================
+venv/
+.venv/
+env/
+ENV/
+
+# ==============================
+# Environment Variables & Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+config/secrets*
+
+# ==============================
+# Database & Local Storage
+# ==============================
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# ==============================
+# Encryption & Security
+# ==============================
+keystore/
+keystores/
+private_keys/
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# ==============================
+# Machine Learning Models
+# ==============================
+*.pt
+*.pth
+*.h5
+*.onnx
+*.gguf
+*.safetensors
+models/
+
+# ==============================
+# Logs & Temporary Files
+# ==============================
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# ==============================
+# Uploaded Documents & Sensitive Data
+# ==============================
+uploads/
+private_documents/
+confidential/
+sensitive_data/
+
+# ==============================
+# IDE & Editors
+# ==============================
+.vscode/
+.idea/
+*.swp
+
+# ==============================
+# Operating System
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# Build & Distribution
+# ==============================
+build/
+dist/
+*.egg-info/
+
+# ==============================
+# Jupyter
+# ==============================
+.ipynb_checkpoints/
+
+# ==============================
+# Node (if applicable)
+# ==============================
+node_modules/

@@ -1,0 +1,197 @@
+{
+  "n": 38,
+  "spearman_rho_score_vs_label": 0.9978835955111572,
+  "default_thresholds": {
+    "thresholds": [
+      30,
+      60,
+      80
+    ],
+    "accuracy": 0.9736842105263158,
+    "macro_f1": 0.9752941176470589,
+    "exact": 0.9736842105263158,
+    "within_one": 1.0,
+    "mae_levels": 0.02631578947368421,
+    "under_estimated": 0.02631578947368421,
+    "over_estimated": 0.0,
+    "pqc_required_but_not_routed_rate": 0.0,
+    "confusion_matrix": [
+      [
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        8,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        11,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        6
+      ]
+    ]
+  },
+  "cross_validated_fitted": {
+    "fold_thresholds": [
+      [
+        0,
+        31,
+        61
+      ],
+      [
+        0,
+        31,
+        61
+      ],
+      [
+        0,
+        31,
+        61
+      ],
+      [
+        0,
+        31,
+        61
+      ],
+      [
+        0,
+        31,
+        61
+      ]
+    ],
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "exact": 1.0,
+    "within_one": 1.0,
+    "mae_levels": 0.0,
+    "under_estimated": 0.0,
+    "over_estimated": 0.0,
+    "pqc_required_but_not_routed_rate": 0.0,
+    "confusion_matrix": [
+      [
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        11,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        6
+      ]
+    ]
+  },
+  "fitted_on_all_data": {
+    "thresholds": [
+      0,
+      31,
+      61
+    ],
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "exact": 1.0,
+    "within_one": 1.0,
+    "mae_levels": 0.0,
+    "under_estimated": 0.0,
+    "over_estimated": 0.0,
+    "pqc_required_but_not_routed_rate": 0.0,
+    "confusion_matrix": [
+      [
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        11,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        6
+      ]
+    ]
+  },
+  "score_summary_by_true_level": {
+    "LOW": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "MEDIUM": [
+      8,
+      31,
+      31,
+      31,
+      31,
+      31,
+      31,
+      31,
+      31
+    ],
+    "HIGH": [
+      61,
+      61,
+      61,
+      61,
+      61,
+      61,
+      61,
+      61,
+      61,
+      61,
+      61
+    ],
+    "CRITICAL": [
+      81,
+      81,
+      81,
+      81,
+      81,
+      81
+    ]
+  }
+}

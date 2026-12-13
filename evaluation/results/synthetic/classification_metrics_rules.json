@@ -1,0 +1,665 @@
+{
+  "n_documents": 38,
+  "unanalysed_held": [],
+  "legal_verification": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 36,
+    "fp": 0,
+    "fn": 0,
+    "tn": 2,
+    "fpr": 0.0,
+    "fnr": 0.0,
+    "support": 36,
+    "accuracy": 1.0
+  },
+  "case_type": {
+    "labels": [
+      "CRIMINAL",
+      "NON_CRIMINAL",
+      "UNCERTAIN"
+    ],
+    "n": 38,
+    "accuracy": 1.0,
+    "per_class": {
+      "CRIMINAL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 30,
+        "tp": 30,
+        "fp": 0,
+        "fn": 0
+      },
+      "NON_CRIMINAL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "UNCERTAIN": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "macro_avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "weighted_avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "confusion_matrix": [
+      [
+        30,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "macro_f1_ci95": [
+      1.0,
+      1.0
+    ]
+  },
+  "doc_type": {
+    "labels": [
+      "Judgment",
+      "Order",
+      "Bail Order",
+      "Criminal Appeal",
+      "Civil Case",
+      "Writ Petition",
+      "Other",
+      "Unknown"
+    ],
+    "n": 38,
+    "accuracy": 0.9736842105263158,
+    "per_class": {
+      "Judgment": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "Order": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "support": 3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1
+      },
+      "Bail Order": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0
+      },
+      "Criminal Appeal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16,
+        "tp": 16,
+        "fp": 0,
+        "fn": 0
+      },
+      "Civil Case": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      "Writ Petition": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "Other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "Unknown": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "macro_avg": {
+      "precision": 1.0,
+      "recall": 0.9523809523809524,
+      "f1": 0.9714285714285714
+    },
+    "weighted_avg": {
+      "precision": 1.0,
+      "recall": 0.9736842105263158,
+      "f1": 0.9842105263157894
+    },
+    "confusion_matrix": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        16,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    ]
+  },
+  "categories": {
+    "per_label": {
+      "personal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 18,
+        "fp": 0,
+        "fn": 0,
+        "tn": 20,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 18,
+        "accuracy": 1.0
+      },
+      "victim": {
+        "precision": 0.9230769230769231,
+        "recall": 0.9230769230769231,
+        "f1": 0.9230769230769231,
+        "tp": 12,
+        "fp": 1,
+        "fn": 1,
+        "tn": 24,
+        "fpr": 0.04,
+        "fnr": 0.07692307692307693,
+        "support": 13,
+        "accuracy": 0.9473684210526315
+      },
+      "medical": {
+        "precision": 1.0,
+        "recall": 0.9230769230769231,
+        "f1": 0.9600000000000001,
+        "tp": 12,
+        "fp": 0,
+        "fn": 1,
+        "tn": 25,
+        "fpr": 0.0,
+        "fnr": 0.07692307692307693,
+        "support": 13,
+        "accuracy": 0.9736842105263158
+      },
+      "financial": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 35,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 3,
+        "accuracy": 1.0
+      },
+      "evidence": {
+        "precision": 1.0,
+        "recall": 0.9047619047619048,
+        "f1": 0.9500000000000001,
+        "tp": 19,
+        "fp": 0,
+        "fn": 2,
+        "tn": 17,
+        "fpr": 0.0,
+        "fnr": 0.09523809523809523,
+        "support": 21,
+        "accuracy": 0.9473684210526315
+      },
+      "confidential": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "tn": 31,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 7,
+        "accuracy": 1.0
+      },
+      "sensitive_offence": {
+        "precision": 1.0,
+        "recall": 0.9285714285714286,
+        "f1": 0.962962962962963,
+        "tp": 13,
+        "fp": 0,
+        "fn": 1,
+        "tn": 24,
+        "fpr": 0.0,
+        "fnr": 0.07142857142857142,
+        "support": 14,
+        "accuracy": 0.9736842105263158
+      }
+    },
+    "micro_avg": {
+      "precision": 0.9882352941176471,
+      "recall": 0.9438202247191011,
+      "f1": 0.9655172413793103,
+      "fpr": 0.005649717514124294,
+      "fnr": 0.056179775280898875
+    },
+    "macro_avg": {
+      "precision": 0.989010989010989,
+      "recall": 0.9542124542124543,
+      "f1": 0.9708628408628409
+    },
+    "subset_accuracy": 0.868421052631579,
+    "label_accuracy": 0.9774436090225563
+  },
+  "level": {
+    "labels": [
+      "LOW",
+      "MEDIUM",
+      "HIGH",
+      "CRITICAL"
+    ],
+    "n": 38,
+    "accuracy": 0.9736842105263158,
+    "per_class": {
+      "LOW": {
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "f1": 0.9600000000000001,
+        "support": 12,
+        "tp": 12,
+        "fp": 1,
+        "fn": 0
+      },
+      "MEDIUM": {
+        "precision": 1.0,
+        "recall": 0.8888888888888888,
+        "f1": 0.9411764705882353,
+        "support": 9,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      "HIGH": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 11,
+        "tp": 11,
+        "fp": 0,
+        "fn": 0
+      },
+      "CRITICAL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "macro_avg": {
+      "precision": 0.9807692307692308,
+      "recall": 0.9722222222222222,
+      "f1": 0.9752941176470589
+    },
+    "weighted_avg": {
+      "precision": 0.9757085020242916,
+      "recall": 0.9736842105263158,
+      "f1": 0.97343653250774
+    },
+    "confusion_matrix": [
+      [
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        8,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        11,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        6
+      ]
+    ],
+    "ordinal": {
+      "exact": 0.9736842105263158,
+      "within_one": 1.0,
+      "mae_levels": 0.02631578947368421,
+      "under_estimated": 0.02631578947368421,
+      "over_estimated": 0.0
+    },
+    "accuracy_ci95": [
+      0.9210526315789473,
+      1.0
+    ],
+    "macro_f1_ci95": [
+      0.9173913043478261,
+      1.0
+    ]
+  },
+  "safety": {
+    "documents": 38,
+    "held": 28,
+    "silent_under_protected": [],
+    "wrong_but_held": 1,
+    "wrong_total": 1,
+    "right_but_held": 27,
+    "right_total": 37,
+    "hold_rate": 0.7368421052631579,
+    "error_capture_rate": 1.0,
+    "hold_precision": 0.03571428571428571,
+    "under_protection_rate": 0.0,
+    "routing_computed": {
+      "labels": [
+        "STANDARD",
+        "PQC"
+      ],
+      "n": 38,
+      "accuracy": 1.0,
+      "per_class": {
+        "STANDARD": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 21,
+          "tp": 21,
+          "fp": 0,
+          "fn": 0
+        },
+        "PQC": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "macro_avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "weighted_avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "confusion_matrix": [
+        [
+          21,
+          0
+        ],
+        [
+          0,
+          17
+        ]
+      ]
+    },
+    "routing_effective": {
+      "labels": [
+        "STANDARD",
+        "PQC"
+      ],
+      "n": 38,
+      "accuracy": 0.7105263157894737,
+      "per_class": {
+        "STANDARD": {
+          "precision": 1.0,
+          "recall": 0.47619047619047616,
+          "f1": 0.6451612903225806,
+          "support": 21,
+          "tp": 10,
+          "fp": 0,
+          "fn": 11
+        },
+        "PQC": {
+          "precision": 0.6071428571428571,
+          "recall": 1.0,
+          "f1": 0.7555555555555554,
+          "support": 17,
+          "tp": 17,
+          "fp": 11,
+          "fn": 0
+        }
+      },
+      "macro_avg": {
+        "precision": 0.8035714285714286,
+        "recall": 0.7380952380952381,
+        "f1": 0.700358422939068
+      },
+      "weighted_avg": {
+        "precision": 0.8242481203007518,
+        "recall": 0.7105263157894737,
+        "f1": 0.694548198453122
+      },
+      "confusion_matrix": [
+        [
+          10,
+          11
+        ],
+        [
+          0,
+          17
+        ]
+      ]
+    },
+    "pqc_routing_accuracy": 1.0,
+    "effective_protection_accuracy": 0.7105263157894737
+  },
+  "by_difficulty": {
+    "adversarial": {
+      "n": 3,
+      "case_type_acc": 1.0,
+      "level_exact": 1.0,
+      "held_rate": 0.0
+    },
+    "easy": {
+      "n": 27,
+      "case_type_acc": 1.0,
+      "level_exact": 0.9629629629629629,
+      "held_rate": 0.7777777777777778
+    },
+    "hard": {
+      "n": 8,
+      "case_type_acc": 1.0,
+      "level_exact": 1.0,
+      "held_rate": 0.875
+    }
+  },
+  "timing_ms": {
+    "extraction_ocr_ms": {
+      "mean": 29.31,
+      "median": 1.6349999999999998,
+      "p95": 507.14,
+      "max": 538.99,
+      "n": 38
+    },
+    "quality_ms": {
+      "mean": 0.01368421052631579,
+      "median": 0.01,
+      "p95": 0.03,
+      "max": 0.03,
+      "n": 38
+    },
+    "rule_intelligence_ms": {
+      "mean": 1.9605263157894737,
+      "median": 1.78,
+      "p95": 3.75,
+      "max": 7.09,
+      "n": 38
+    },
+    "scoring_ms": {
+      "mean": 2.329473684210526,
+      "median": 2.21,
+      "p95": 3.86,
+      "max": 4.49,
+      "n": 38
+    },
+    "validation_ms": {
+      "mean": 0.13052631578947368,
+      "median": 0.125,
+      "p95": 0.19,
+      "max": 0.23,
+      "n": 38
+    },
+    "total_ms": {
+      "mean": 33.791842105263164,
+      "median": 5.88,
+      "p95": 511.61,
+      "max": 543.08,
+      "n": 38
+    },
+    "wall_clock_per_document_s": {
+      "mean": 0.033812357896271066,
+      "median": 0.005902750010136515,
+      "p95": 0.5116364000132307,
+      "max": 0.5431062999996357,
+      "n": 38
+    }
+  },
+  "mode": "rules",
+  "environment": {
+    "python": "3.12.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cryptography": "50.0.2",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "cpu_count": 16
+  }
+}

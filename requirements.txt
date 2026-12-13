@@ -1,0 +1,10 @@
+# Core (privacy mode: fully offline regex + keyword analysis). Python 3.10+
+streamlit>=1.35
+pandas>=2.0
+pyarrow>=14
+pymupdf>=1.24
+pytesseract>=0.3.10
+pillow>=10
+cryptography>=48          # native ML-KEM-768 / ML-DSA-65 and Argon2id
+requests>=2.31
+pytest>=8

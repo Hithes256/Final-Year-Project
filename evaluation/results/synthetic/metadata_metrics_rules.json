@@ -1,0 +1,80 @@
+{
+  "n_documents": 38,
+  "n_with_any_reference": 36,
+  "per_field": {
+    "court": {
+      "n_with_reference": 36,
+      "n_total": 38,
+      "extracted_rate": 1.0,
+      "exact_match": 1.0,
+      "mean_token_f1": 1.0,
+      "reference_reliability": "high (structured index field)"
+    },
+    "case_number": {
+      "n_with_reference": 36,
+      "n_total": 38,
+      "extracted_rate": 1.0,
+      "exact_match": 1.0,
+      "mean_token_f1": 1.0,
+      "reference_reliability": "high (docket number)"
+    },
+    "cnr_number": {
+      "n_with_reference": 34,
+      "n_total": 38,
+      "extracted_rate": 1.0,
+      "exact_match": 1.0,
+      "mean_token_f1": 1.0,
+      "reference_reliability": "high where present"
+    },
+    "date": {
+      "n_with_reference": 36,
+      "n_total": 38,
+      "extracted_rate": 1.0,
+      "exact_match": 1.0,
+      "mean_token_f1": 1.0,
+      "reference_reliability": "high (decision date)"
+    },
+    "judge": {
+      "n_with_reference": 36,
+      "n_total": 38,
+      "extracted_rate": 1.0,
+      "exact_match": 1.0,
+      "mean_token_f1": 1.0,
+      "reference_reliability": "lower (free text; verify)"
+    },
+    "petitioner": {
+      "n_with_reference": 36,
+      "n_total": 38,
+      "extracted_rate": 0.9444444444444444,
+      "exact_match": 0.9444444444444444,
+      "mean_token_f1": 0.9444444444444444,
+      "reference_reliability": "medium"
+    },
+    "respondent": {
+      "n_with_reference": 36,
+      "n_total": 38,
+      "extracted_rate": 0.9444444444444444,
+      "exact_match": 0.9444444444444444,
+      "mean_token_f1": 0.9444444444444444,
+      "reference_reliability": "medium"
+    },
+    "disposition": {
+      "n_with_reference": 36,
+      "n_total": 38,
+      "extracted_rate": 1.0,
+      "exact_match": 0.9722222222222222,
+      "mean_token_f1": 0.9722222222222222,
+      "reference_reliability": "lower (free text; verify)"
+    }
+  },
+  "micro_exact_match": 0.9825174825174825,
+  "mode": "rules",
+  "environment": {
+    "python": "3.12.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cryptography": "50.0.2",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "cpu_count": 16
+  }
+}

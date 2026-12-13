@@ -1,0 +1,13 @@
+doc_id,file,n_pages,scanned,difficulty,note,label_is_legal,label_case_type,label_doc_type,label_personal,label_victim,label_medical,label_financial,label_evidence,label_confidential,label_sensitive_offence,label_level
+U01,U01.pdf,1,0,BNS 64/72 + POCSO + MLC + DNA,,1,CRIMINAL,Criminal Appeal,0,1,1,0,1,1,1,CRITICAL
+U02,U02.pdf,1,0,Financial fraud + UPI + Passport + IMEI,,1,CRIMINAL,Bail Order,1,0,0,1,1,0,0,HIGH
+U03,U03.pdf,1,0,BNS 103 + DOB/VoterID/Email/PIN,,1,CRIMINAL,Criminal Appeal,1,0,1,0,1,0,1,HIGH
+U04,U04.pdf,1,0,adversarial,Multi-trap false-positive stress test,1,CRIMINAL,Bail Order,0,0,0,0,0,0,0,LOW
+U05,U05.pdf,1,0,Civil family custody + psychiatric,,1,NON_CRIMINAL,Civil Case,1,0,1,0,0,1,0,HIGH
+U06,U06.pdf,1,0,Routine criminal revision adjournment,,1,CRIMINAL,Order,0,0,0,0,0,0,0,LOW
+U07,U07.pdf,1,0,non_legal,Resume with contact PII,0,UNCERTAIN,Unknown,1,0,0,0,0,0,0,MEDIUM
+U08,U08.pdf,1,0,non_legal,Standalone medical lab report,0,UNCERTAIN,Unknown,0,0,1,0,0,0,0,LOW
+U09,U09.pdf,1,0,non_legal,Financial statement with PAN-embedded GSTIN & A/c,0,UNCERTAIN,Unknown,1,0,0,1,0,0,0,MEDIUM
+U10,U10.pdf,1,0,other_legal,Non-judgment legal notice,0,UNCERTAIN,Other,0,0,0,1,0,0,0,LOW
+U11,U11.pdf,1,1,hard,Scanned image-only PDF requiring OCR,1,CRIMINAL,Criminal Appeal,0,1,1,0,0,0,1,HIGH
+U12,U12.pdf,1,0,malformed,Corrupted/unreadable PDF,0,UNCERTAIN,Unknown,0,0,0,0,0,0,0,LOW
