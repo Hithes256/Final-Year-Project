@@ -8,6 +8,10 @@ import os
 # --- Paths ---------------------------------------------------------------------------
 KEYS_DIR = os.environ.get("JUDGMENT_KEYS_DIR", "keys")
 STORAGE_DIR = os.environ.get("JUDGMENT_STORAGE_DIR", "secure_storage")
+PENDING_DIR = os.environ.get("JUDGMENT_PENDING_DIR", "pending_storage")
+REJECTED_DIR = os.environ.get("JUDGMENT_REJECTED_DIR", "rejected_storage")
+# Rejection retention policy for pending documents: "quarantine" (keep encrypted out of SQL) or "purge" (delete)
+REJECTED_RETENTION_POLICY = os.environ.get("JUDGMENT_REJECTED_POLICY", "quarantine").strip().lower()
 DB_DIR = os.environ.get("JUDGMENT_DB_DIR", "database")
 DB_PATH = os.path.join(DB_DIR, "judgments.db")
 
@@ -64,9 +68,17 @@ SCORE_HIGH_MAX = 80                # above this -> CRITICAL
 # --- Protection routing ---------------------------------------------------------------
 PQC_REQUIRED_LEVELS = {"HIGH", "CRITICAL"}
 
-# --- Validation / human review --------------------------------------------------------
+# --- Validation / selective human review policy ---------------------------------------
 LOW_CONFIDENCE_THRESHOLD = 0.5
 MIN_RULE_STRENGTH_THRESHOLD = 0.5
+MIN_LEGAL_CONFIDENCE_AUTO = int(os.environ.get("JUDGMENT_MIN_LEGAL_CONF", "60"))
+MIN_CASE_CONFIDENCE_AUTO = int(os.environ.get("JUDGMENT_MIN_CASE_CONF", "50"))
+# Selective approval policy flags: clearly identified legal judgments proceed automatically,
+# and clearly non-legal documents are marked NON-LEGAL and enter human review only if enabled.
+REQUIRE_HUMAN_REVIEW_FOR_NON_LEGAL = os.environ.get("JUDGMENT_REVIEW_NON_LEGAL", "0").strip().lower() in ("1", "true", "yes")
+REQUIRE_HUMAN_REVIEW_FOR_NON_CRIMINAL = os.environ.get("JUDGMENT_REVIEW_NON_CRIMINAL", "0").strip().lower() in ("1", "true", "yes")
+REQUIRE_HUMAN_REVIEW_FOR_SENSITIVE = os.environ.get("JUDGMENT_REVIEW_SENSITIVE", "0").strip().lower() in ("1", "true", "yes")
+REQUIRE_HUMAN_REVIEW_FOR_CLEAN_OCR = os.environ.get("JUDGMENT_REVIEW_CLEAN_OCR", "1").strip().lower() in ("1", "true", "yes")
 # Documents that need human review are stored FAIL-CLOSED under full PQC protection with
 # status PENDING_REVIEW, regardless of the (untrusted) computed level.
 HOLD_PROTECTION_LEVEL = "PQC"

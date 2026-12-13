@@ -193,7 +193,7 @@ def test_edge_cases_empty_none_unicode_long_repeated_overlapping():
         ),
     ],
 )
-def test_non_legal_and_other_legal_documents_are_distinguished_and_held(sandbox, ks, doc_text, expected_category, expected_subtype):
+def test_non_legal_and_other_legal_documents_are_distinguished_and_held(sandbox, ks, monkeypatch, doc_text, expected_category, expected_subtype):
     v = verify_legal_document(doc_text)
     assert v["document_category"] == expected_category
     assert v["non_legal_subtype"] == expected_subtype
@@ -201,8 +201,19 @@ def test_non_legal_and_other_legal_documents_are_distinguished_and_held(sandbox,
 
     res = pl.process_pdf(make_pdf(doc_text), ks)
     assert res["analysis"]["ok"] is True
-    assert res["stored"]["status"] == "PENDING_REVIEW"
-    assert res["stored"]["protection_level"] == "PQC"
+    assert res["stored"]["in_sql_registry"] is False
+    if expected_category == "OTHER_LEGAL_DOCUMENT":
+        assert res["stored"]["status"] == "PENDING_REVIEW"
+        assert res["stored"]["protection_level"] == "PQC"
+    else:
+        assert res["stored"]["status"] == "NON_LEGAL"
+        assert res["stored"]["in_review_queue"] is False
+        # When policy requires review for non-legal docs, queue under PQC without SQL
+        monkeypatch.setattr(config, "REQUIRE_HUMAN_REVIEW_FOR_NON_LEGAL", True)
+        res2 = pl.process_pdf(make_pdf(doc_text), ks, allow_duplicate=True)
+        assert res2["stored"]["status"] == "PENDING_REVIEW"
+        assert res2["stored"]["protection_level"] == "PQC"
+        assert res2["stored"]["in_sql_registry"] is False
 
 
 def test_empty_and_corrupted_pdfs_held_fail_closed_under_pqc(sandbox, ks):
@@ -214,11 +225,15 @@ def test_empty_and_corrupted_pdfs_held_fail_closed_under_pqc(sandbox, ks):
         assert s["protection_level"] == "PQC"
 
 
-def test_random_sensitive_looking_identifiers_without_legal_context_are_held(sandbox, ks):
+def test_random_sensitive_looking_identifiers_without_legal_context_are_held(sandbox, ks, monkeypatch):
     txt = "Random export dump: ABCDE1234F 9876543210 SBIN0001234 1234 5678 9012 test@example.com."
     res = pl.process_pdf(make_pdf(txt), ks)
-    assert res["stored"]["status"] == "PENDING_REVIEW"
-    assert res["stored"]["protection_level"] == "PQC"
+    assert res["stored"]["status"] == "NON_LEGAL"
+    assert res["stored"]["in_sql_registry"] is False
+    monkeypatch.setattr(config, "REQUIRE_HUMAN_REVIEW_FOR_NON_LEGAL", True)
+    res_hold = pl.process_pdf(make_pdf(txt), ks, allow_duplicate=True)
+    assert res_hold["stored"]["status"] == "PENDING_REVIEW"
+    assert res_hold["stored"]["protection_level"] == "PQC"
 
 
 # ================================================================== G. Unusual Formats, OCR Tolerance & Missed Patterns

@@ -1,13 +1,13 @@
 doc_id,difficulty,analysed,true_case,pred_case,true_doc_type,pred_doc_type,true_level,pred_level,pred_score,held_for_review,computed_protection,effective_protection,true_categories,pred_categories,suppressed_total,total_ms
-U01,BNS 64/72 + POCSO + MLC + DNA,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,True,PQC,PQC,"victim,medical,evidence,confidential,sensitive_offence","medical,evidence,confidential,sensitive_offence",0,4.67
-U02,Financial fraud + UPI + Passport + IMEI,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,HIGH,HIGH,61,True,PQC,PQC,"personal,financial,evidence","personal,financial,evidence",1,3.87
-U03,BNS 103 + DOB/VoterID/Email/PIN,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"personal,medical,evidence,sensitive_offence","personal,evidence,sensitive_offence",0,3.57
-U04,adversarial,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,2,4.31
-U05,Civil family custody + psychiatric,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,HIGH,LOW,3,True,STANDARD,PQC,"personal,medical,confidential",personal,0,4.69
-U06,Routine criminal revision adjournment,True,CRIMINAL,CRIMINAL,Order,Order,LOW,LOW,0,False,STANDARD,STANDARD,,,0,2.82
-U07,non_legal,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,MEDIUM,MEDIUM,31,True,STANDARD,PQC,personal,personal,0,2.34
-U08,non_legal,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,LOW,LOW,4,True,STANDARD,PQC,medical,medical,1,2.24
-U09,non_legal,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,MEDIUM,MEDIUM,31,True,STANDARD,PQC,"personal,financial","personal,financial",1,2.31
-U10,other_legal,True,UNCERTAIN,UNCERTAIN,Other,Unknown,LOW,LOW,0,True,STANDARD,PQC,financial,,1,2.81
-U11,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"victim,medical,sensitive_offence","evidence,sensitive_offence",0,422.28
-U12,malformed,False,UNCERTAIN,,Unknown,,LOW,,,True,PQC,PQC,,,0,0.23
+U01,BNS 64/72 + POCSO + MLC + DNA,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,False,PQC,PQC,"victim,medical,evidence,confidential,sensitive_offence","medical,evidence,confidential,sensitive_offence",0,8.39
+U02,Financial fraud + UPI + Passport + IMEI,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,HIGH,HIGH,61,False,PQC,PQC,"personal,financial,evidence","personal,financial,evidence",1,9.17
+U03,BNS 103 + DOB/VoterID/Email/PIN,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,False,PQC,PQC,"personal,medical,evidence,sensitive_offence","personal,evidence,sensitive_offence",0,11.42
+U04,adversarial,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,2,8.71
+U05,Civil family custody + psychiatric,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,HIGH,LOW,3,True,STANDARD,PQC,"personal,medical,confidential",personal,0,6.15
+U06,Routine criminal revision adjournment,True,CRIMINAL,CRIMINAL,Order,Order,LOW,LOW,0,False,STANDARD,STANDARD,,,0,7.18
+U07,non_legal,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,MEDIUM,MEDIUM,31,False,STANDARD,PQC,personal,personal,0,4.29
+U08,non_legal,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,LOW,LOW,4,False,STANDARD,PQC,medical,medical,1,3.67
+U09,non_legal,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,MEDIUM,MEDIUM,31,False,STANDARD,PQC,"personal,financial","personal,financial",1,3.75
+U10,other_legal,True,UNCERTAIN,UNCERTAIN,Other,Other,LOW,LOW,0,True,STANDARD,PQC,financial,,1,4.03
+U11,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"victim,medical,sensitive_offence","evidence,sensitive_offence",0,401.7
+U12,malformed,False,UNCERTAIN,,Unknown,,LOW,,,True,PQC,PQC,,,0,0.26

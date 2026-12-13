@@ -97,7 +97,7 @@
       "Unknown"
     ],
     "n": 12,
-    "accuracy": 0.9166666666666666,
+    "accuracy": 1.0,
     "per_class": {
       "Judgment": {
         "precision": 0.0,
@@ -154,33 +154,33 @@
         "fn": 0
       },
       "Other": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
         "support": 1,
-        "tp": 0,
+        "tp": 1,
         "fp": 0,
-        "fn": 1
+        "fn": 0
       },
       "Unknown": {
-        "precision": 0.8,
+        "precision": 1.0,
         "recall": 1.0,
-        "f1": 0.888888888888889,
+        "f1": 1.0,
         "support": 4,
         "tp": 4,
-        "fp": 1,
+        "fp": 0,
         "fn": 0
       }
     },
     "macro_avg": {
-      "precision": 0.7999999999999999,
-      "recall": 0.8333333333333334,
-      "f1": 0.8148148148148149
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "weighted_avg": {
-      "precision": 0.85,
-      "recall": 0.9166666666666666,
-      "f1": 0.8796296296296297
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "confusion_matrix": [
       [
@@ -250,8 +250,8 @@
         0,
         0,
         0,
-        0,
-        1
+        1,
+        0
       ],
       [
         0,
@@ -475,15 +475,15 @@
   },
   "safety": {
     "documents": 12,
-    "held": 11,
+    "held": 3,
     "silent_under_protected": [],
     "wrong_but_held": 1,
     "wrong_total": 1,
-    "right_but_held": 9,
+    "right_but_held": 1,
     "right_total": 10,
-    "hold_rate": 0.9166666666666666,
+    "hold_rate": 0.25,
     "error_capture_rate": 1.0,
-    "hold_precision": 0.1,
+    "hold_precision": 0.5,
     "under_protection_rate": 0.0,
     "routing_computed": {
       "labels": [
@@ -539,41 +539,41 @@
         "PQC"
       ],
       "n": 11,
-      "accuracy": 0.5454545454545454,
+      "accuracy": 0.6363636363636364,
       "per_class": {
         "STANDARD": {
           "precision": 1.0,
-          "recall": 0.16666666666666666,
-          "f1": 0.2857142857142857,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
           "support": 6,
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
-          "fn": 5
+          "fn": 4
         },
         "PQC": {
-          "precision": 0.5,
+          "precision": 0.5555555555555556,
           "recall": 1.0,
-          "f1": 0.6666666666666666,
+          "f1": 0.7142857142857143,
           "support": 5,
           "tp": 5,
-          "fp": 5,
+          "fp": 4,
           "fn": 0
         }
       },
       "macro_avg": {
-        "precision": 0.75,
-        "recall": 0.5833333333333334,
-        "f1": 0.47619047619047616
+        "precision": 0.7777777777777778,
+        "recall": 0.6666666666666666,
+        "f1": 0.6071428571428572
       },
       "weighted_avg": {
-        "precision": 0.7727272727272727,
-        "recall": 0.5454545454545454,
-        "f1": 0.4588744588744589
+        "precision": 0.797979797979798,
+        "recall": 0.6363636363636364,
+        "f1": 0.5974025974025974
       },
       "confusion_matrix": [
         [
-          1,
-          5
+          2,
+          4
         ],
         [
           0,
@@ -582,38 +582,38 @@
       ]
     },
     "pqc_routing_accuracy": 1.0,
-    "effective_protection_accuracy": 0.5454545454545454
+    "effective_protection_accuracy": 0.6363636363636364
   },
   "by_difficulty": {
     "BNS 103 + DOB/VoterID/Email/PIN": {
       "n": 1,
       "case_type_acc": 1.0,
       "level_exact": 1.0,
-      "held_rate": 1.0
+      "held_rate": 0.0
     },
     "BNS 64/72 + POCSO + MLC + DNA": {
       "n": 1,
       "case_type_acc": 1.0,
       "level_exact": 1.0,
-      "held_rate": 1.0
+      "held_rate": 0.0
     },
     "Civil family custody + psychiatric": {
       "n": 1,
       "case_type_acc": 1.0,
       "level_exact": 1.0,
-      "held_rate": 1.0
+      "held_rate": 0.0
     },
     "Financial fraud + UPI + Passport + IMEI": {
       "n": 1,
       "case_type_acc": 1.0,
       "level_exact": 1.0,
-      "held_rate": 1.0
+      "held_rate": 0.0
     },
     "Routine criminal revision adjournment": {
       "n": 1,
       "case_type_acc": 1.0,
       "level_exact": 1.0,
-      "held_rate": 1.0
+      "held_rate": 0.0
     },
     "adversarial": {
       "n": 1,
@@ -637,7 +637,7 @@
       "n": 3,
       "case_type_acc": 1.0,
       "level_exact": 1.0,
-      "held_rate": 1.0
+      "held_rate": 0.0
     },
     "other_legal": {
       "n": 1,
@@ -648,10 +648,10 @@
   },
   "timing_ms": {
     "extraction_ocr_ms": {
-      "mean": 36.44416666666667,
-      "median": 1.84,
-      "p95": 416.92,
-      "max": 416.92,
+      "mean": 32.803333333333335,
+      "median": 1.9049999999999998,
+      "p95": 373.29,
+      "max": 373.29,
       "n": 12
     },
     "quality_ms": {
@@ -662,38 +662,38 @@
       "n": 11
     },
     "rule_intelligence_ms": {
-      "mean": 1.201818181818182,
-      "median": 1.3,
-      "p95": 1.72,
-      "max": 1.72,
+      "mean": 3.889090909090909,
+      "median": 3.48,
+      "p95": 6.74,
+      "max": 6.74,
       "n": 11
     },
     "scoring_ms": {
-      "mean": 1.6536363636363638,
-      "median": 1.56,
-      "p95": 2.62,
-      "max": 2.62,
+      "mean": 1.6718181818181819,
+      "median": 1.35,
+      "p95": 3.48,
+      "max": 3.48,
       "n": 11
     },
     "validation_ms": {
-      "mean": 0.10454545454545455,
+      "mean": 0.08636363636363636,
       "median": 0.09,
-      "p95": 0.26,
-      "max": 0.26,
+      "p95": 0.17,
+      "max": 0.17,
       "n": 11
     },
     "total_ms": {
-      "mean": 39.22416666666667,
-      "median": 5.4399999999999995,
-      "p95": 419.74,
-      "max": 419.74,
+      "mean": 38.0525,
+      "median": 6.785,
+      "p95": 378.27,
+      "max": 378.27,
       "n": 12
     },
     "wall_clock_per_document_s": {
-      "mean": 0.03925540833733976,
-      "median": 0.005463349996716715,
-      "p95": 0.4197612999996636,
-      "max": 0.4197612999996636,
+      "mean": 0.03807970833440777,
+      "median": 0.00680650002323091,
+      "p95": 0.3782950000022538,
+      "max": 0.3782950000022538,
       "n": 12
     }
   },

@@ -335,7 +335,7 @@ def detect_ambiguity_cues(source) -> list[dict]:
 
 def apply_ambiguity_guard(validation: dict, source, sensitivity: dict) -> dict:
     """Escalate unresolved weak paraphrase cues and low-strength uncorroborated findings for review."""
-    if not config.AMBIGUITY_GUARD:
+    if not config.AMBIGUITY_GUARD or validation.get("non_legal_blocked"):
         return validation
 
     unconfirmed = [

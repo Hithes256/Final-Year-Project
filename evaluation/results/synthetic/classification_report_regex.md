@@ -79,34 +79,34 @@ accuracy 0.605 (95% CI 0.447–0.763) · macro-F1 0.460 (CI 0.337–0.575) · wi
 
 ## Safety: protection routing, review hold and silent under-protection
 - Computed PQC routing accuracy: **0.658**
-- Effective protection accuracy (including fail-closed holds): **0.658**
-- Held for human review: **24 / 38** (63.2%)
-- Automated result wrong (case type or level): 15 of 38 analysed; of those, held for review: 11 → **error-capture rate 73.3%**
-- Hold precision (held docs that really had an error): 45.8%
-- **Silently under-protected** (truth needs PQC, effective protection STANDARD, not held): **3** = 7.9% → ['H05', 'C03', 'C04']
+- Effective protection accuracy (including fail-closed holds): **0.711**
+- Held for human review: **6 / 38** (15.8%)
+- Automated result wrong (case type or level): 15 of 38 analysed; of those, held for review: 5 → **error-capture rate 33.3%**
+- Hold precision (held docs that really had an error): 83.3%
+- **Silently under-protected** (truth needs PQC, effective protection STANDARD, not held): **8** = 21.1% → ['H02', 'H04', 'H05', 'H06', 'H07', 'C02', 'C03', 'C04']
 
 Routing confusion (effective protection; rows = what the label requires):
 
 | true \ pred | STANDARD | PQC |
 |---|---|---|
-| **STANDARD** | 11 | 10 |
-| **PQC** | 3 | 14 |
+| **STANDARD** | 18 | 3 |
+| **PQC** | 8 | 9 |
 
 ## By difficulty
 | slice | n | case-type acc | level exact | held |
 |---|---|---|---|---|
 | adversarial | 3 | 1.00 | 1.00 | 0.00 |
-| easy | 27 | 1.00 | 0.59 | 0.67 |
-| hard | 8 | 1.00 | 0.50 | 0.75 |
+| easy | 27 | 1.00 | 0.59 | 0.07 |
+| hard | 8 | 1.00 | 0.50 | 0.50 |
 
 ## Processing time (ms per document)
 | stage | mean | median | p95 | max |
 |---|---|---|---|---|
-| extraction_ocr_ms | 29.3 | 1.5 | 512.8 | 541.6 |
+| extraction_ocr_ms | 27.3 | 1.6 | 476.5 | 502.7 |
 | quality_ms | 0.0 | 0.0 | 0.0 | 0.0 |
-| rule_intelligence_ms | 1.8 | 1.6 | 3.2 | 3.5 |
-| scoring_ms | 1.0 | 1.0 | 1.8 | 1.9 |
-| validation_ms | 0.1 | 0.1 | 0.3 | 0.4 |
-| total_ms | 32.3 | 4.2 | 516.0 | 544.9 |
+| rule_intelligence_ms | 5.9 | 5.6 | 7.5 | 12.8 |
+| scoring_ms | 1.0 | 1.0 | 1.5 | 1.7 |
+| validation_ms | 0.1 | 0.1 | 0.2 | 0.2 |
+| total_ms | 34.4 | 8.5 | 483.8 | 509.8 |
 
-Wall-clock per document: mean 0.03s, median 0.00s, p95 0.52s.
+Wall-clock per document: mean 0.03s, median 0.01s, p95 0.48s.

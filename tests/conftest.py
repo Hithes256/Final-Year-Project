@@ -14,6 +14,8 @@ def sandbox(tmp_path, monkeypatch):
     """Redirect keys / storage / database to a temp dir so tests never touch real data."""
     monkeypatch.setattr(config, "KEYS_DIR", str(tmp_path / "keys"))
     monkeypatch.setattr(config, "STORAGE_DIR", str(tmp_path / "storage"))
+    monkeypatch.setattr(config, "PENDING_DIR", str(tmp_path / "pending"))
+    monkeypatch.setattr(config, "REJECTED_DIR", str(tmp_path / "rejected"))
     monkeypatch.setattr(config, "DB_DIR", str(tmp_path / "db"))
     monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "db" / "judgments.db"))
     monkeypatch.delenv(config.KEYSTORE_PASSPHRASE_ENV, raising=False)

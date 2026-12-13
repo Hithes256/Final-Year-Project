@@ -44,15 +44,19 @@ for mode in ("rules", "regex"):
     for name, pdf in docs.items():
         res = pl.process_pdf(pdf, ks, mode=mode, allow_duplicate=True)
         a, s = res["analysis"], res["stored"]
-        pt, rep = pl.decrypt_document(s["doc_id"], ks, purpose="review")
         if s["status"] == "PENDING_REVIEW":
+            assert s["in_sql_registry"] is False
+            assert db.get_document(s["doc_id"]) is None
+            pt, rep = pl.decrypt_document(s["doc_id"], ks, purpose="review")
             try:
                 pl.certificate_for(s["doc_id"], ks)
                 cert_ok = False  # must be blocked before approval
             except PermissionError:
                 pl.review_document(s["doc_id"], ks, "APPROVE", "Offline Reviewer", "Verified")
+                assert db.get_document(s["doc_id"]) is not None
                 cert_ok = len(pl.certificate_for(s["doc_id"], ks)) > 1000
         else:
+            pt, rep = pl.decrypt_document(s["doc_id"], ks, purpose="review")
             cert_ok = len(pl.certificate_for(s["doc_id"], ks)) > 1000
         out[f"{mode}/{name}"] = {
             "ok": a["ok"],
@@ -73,6 +77,8 @@ def run_offline(tmp_path, extra_env=None):
         "PROJECT_ROOT": ROOT,
         "JUDGMENT_KEYS_DIR": str(tmp_path / "k"),
         "JUDGMENT_STORAGE_DIR": str(tmp_path / "s"),
+        "JUDGMENT_PENDING_DIR": str(tmp_path / "p"),
+        "JUDGMENT_REJECTED_DIR": str(tmp_path / "r"),
         "JUDGMENT_DB_DIR": str(tmp_path / "d"),
         **(extra_env or {}),
     }

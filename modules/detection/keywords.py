@@ -401,6 +401,23 @@ KEYWORD_DICTIONARIES: dict[str, dict[str, dict]] = {
 }
 
 NON_LEGAL_DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "Academic / IEEE Paper": (
+        r"\bieee\b",
+        r"\barxiv\b",
+        r"\bdoi\s*:\s*10\.\d+",
+        r"\babstract\s*[\u2014\-—:]",
+        r"\bindex\s+terms\s*[\u2014\-—:]",
+        r"\bkeywords\s*[\u2014\-—:]",
+        r"\bmethodology\b|\bproposed\s+(?:system|architecture|framework|model|approach)\b",
+        r"\bexperimental\s+(?:results|setup|evaluation)\b",
+        r"\brelated\s+work\b|\bliterature\s+(?:review|survey)\b",
+        r"\breferences\b|\[\d+\]\s+[A-Z]\.\s*[A-Za-z]+",
+        r"\bproceedings\s+of\s+(?:the\s+)?(?:international|ieee|acm|conference)\b",
+        r"\bet\s+al\.",
+        r"\bdepartment\s+of\s+(?:computer|electrical|electronics|information|software|law)\b",
+        r"\b(?:f1[- ]?score|confusion\s+matrix|hyperparameter|ablation\s+study|transformer|bert)\b",
+        r"\bfig(?:ure)?\.\s*\d+|\btable\s+[ivx\d]+\b",
+    ),
     "Resume/CV": (
         r"\bcurriculum\s+vitae\b",
         r"\bresume\b",
@@ -409,6 +426,9 @@ NON_LEGAL_DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
         r"\btechnical\s+skills\b",
         r"\bcareer\s+objective\b",
         r"\blinkedin\.com\b",
+        r"\bcore\s+competencies\b",
+        r"\bacademic\s+projects?\b",
+        r"\bi\s+hereby\s+declare\s+that\s+all\s+(?:the\s+)?information\b",
     ),
     "Medical Report": (
         r"\bdiagnostic\s+centre\b",
@@ -419,6 +439,8 @@ NON_LEGAL_DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
         r"\bdischarge\s+summary\b",
         r"\bpatient\s+name\b",
         r"\buhid\b",
+        r"\bclinical\s+findings?\b",
+        r"\blaboratory\s+report\b",
     ),
     "Financial Document": (
         r"\baccount\s+statement\b",
@@ -429,6 +451,17 @@ NON_LEGAL_DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
         r"\bsalary\s+slip\b",
         r"\bpayslip\b",
         r"\btax\s+invoice\b",
+        r"\bbank\s+statement\b",
+        r"\bbalance\s+sheet\b",
+        r"\bpurchase\s+order\b",
+    ),
+    "Ordinary / Technical Document": (
+        r"\buser\s+(?:manual|guide)\b",
+        r"\btable\s+of\s+contents\b",
+        r"\bmeeting\s+minutes\b",
+        r"\bproduct\s+specification\b",
+        r"\binstallation\s+guide\b",
+        r"\bshopping\s+list\b",
     ),
 }
 
@@ -437,7 +470,38 @@ OTHER_LEGAL_DOCUMENT_MARKERS: tuple[str, ...] = (
     r"\bmemorandum\s+of\s+understanding\b",
     r"\bagreement\s+made\s+on\b",
     r"\bfirst\s+information\s+report\b",
+    r"\bu/?s\s*154\s*cr\.?p\.?c|\bsection\s+154\s+cr\.?p\.?c|\bsection\s+173\s+(?:of\s+)?(?:the\s+)?b\.?n\.?s\.?s\b",
+    r"\bf\.?i\.?r\.?\s*no\.?\s*[:\-]?\s*\d+",
+    r"\bstation\s+house\s+officer\b|\bgeneral\s+diary\s+entry\b",
+    r"\bcharge[- ]?sheet\b|\bfinal\s+report\s+(?:u/?s|under\s+section)\s+173\b",
+    r"\bu/?s\s*173(?:\(\d+\))?\s*cr\.?p\.?c|\bsection\s+193\s+b\.?n\.?s\.?s\b",
     r"\baffidavit\b",
     r"\bpower\s+of\s+attorney\b",
     r"\bdeed\s+of\s+(?:sale|gift|lease|mortgage)\b",
+    r"\bvakalatnama\b",
+    r"\bbail\s+bond\b|\bsurety\s+bond\b",
 )
+
+OTHER_LEGAL_SUBTYPE_PATTERNS: dict[str, tuple[str, ...]] = {
+    "FIR": (
+        r"\bfirst\s+information\s+report\b",
+        r"\bu/?s\s*154\s*cr\.?p\.?c|\bsection\s+154\s+cr\.?p\.?c|\bsection\s+173\s+(?:of\s+)?(?:the\s+)?b\.?n\.?s\.?s\b",
+        r"\bstation\s+house\s+officer\b|\bs\.h\.o\.?\b",
+        r"\bgeneral\s+diary\b|\bg\.?d\.?\s*entry\b",
+        r"\bpolice\s+station\b",
+    ),
+    "Charge Sheet": (
+        r"\bcharge[- ]?sheet\b",
+        r"\bfinal\s+report\s*(?:\(?\s*u/?s\s*173|\s*under\s+section\s+173|\s*form)\b",
+        r"\bu/?s\s*173(?:\(\d+\))?\s*cr\.?p\.?c|\bsection\s+193\s+b\.?n\.?s\.?s\b",
+        r"\binvestigating\s+officer\b|\bchallan\b",
+    ),
+    "Legal Notice": (r"\blegal\s+notice\b",),
+    "Affidavit": (r"\baffidavit\b", r"\bsolemnly\s+affirm\b|\bdeponent\b"),
+    "Contract / Deed": (
+        r"\bmemorandum\s+of\s+understanding\b",
+        r"\bagreement\s+made\s+on\b",
+        r"\bpower\s+of\s+attorney\b",
+        r"\bdeed\s+of\s+(?:sale|gift|lease|mortgage)\b",
+    ),
+}

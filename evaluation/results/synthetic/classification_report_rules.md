@@ -79,34 +79,34 @@ accuracy 0.974 (95% CI 0.921–1.000) · macro-F1 0.975 (CI 0.917–1.000) · wi
 
 ## Safety: protection routing, review hold and silent under-protection
 - Computed PQC routing accuracy: **1.000**
-- Effective protection accuracy (including fail-closed holds): **0.711**
-- Held for human review: **28 / 38** (73.7%)
-- Automated result wrong (case type or level): 1 of 38 analysed; of those, held for review: 1 → **error-capture rate 100.0%**
-- Hold precision (held docs that really had an error): 3.6%
+- Effective protection accuracy (including fail-closed holds): **0.921**
+- Held for human review: **3 / 38** (7.9%)
+- Automated result wrong (case type or level): 1 of 38 analysed; of those, held for review: 0 → **error-capture rate 0.0%**
+- Hold precision (held docs that really had an error): 0.0%
 - **Silently under-protected** (truth needs PQC, effective protection STANDARD, not held): **0** = 0.0% → none
 
 Routing confusion (effective protection; rows = what the label requires):
 
 | true \ pred | STANDARD | PQC |
 |---|---|---|
-| **STANDARD** | 10 | 11 |
+| **STANDARD** | 18 | 3 |
 | **PQC** | 0 | 17 |
 
 ## By difficulty
 | slice | n | case-type acc | level exact | held |
 |---|---|---|---|---|
 | adversarial | 3 | 1.00 | 1.00 | 0.00 |
-| easy | 27 | 1.00 | 0.96 | 0.78 |
-| hard | 8 | 1.00 | 1.00 | 0.88 |
+| easy | 27 | 1.00 | 0.96 | 0.00 |
+| hard | 8 | 1.00 | 1.00 | 0.38 |
 
 ## Processing time (ms per document)
 | stage | mean | median | p95 | max |
 |---|---|---|---|---|
-| extraction_ocr_ms | 29.3 | 1.6 | 507.1 | 539.0 |
-| quality_ms | 0.0 | 0.0 | 0.0 | 0.0 |
-| rule_intelligence_ms | 2.0 | 1.8 | 3.8 | 7.1 |
-| scoring_ms | 2.3 | 2.2 | 3.9 | 4.5 |
-| validation_ms | 0.1 | 0.1 | 0.2 | 0.2 |
-| total_ms | 33.8 | 5.9 | 511.6 | 543.1 |
+| extraction_ocr_ms | 43.1 | 2.3 | 748.4 | 795.7 |
+| quality_ms | 0.0 | 0.0 | 0.0 | 0.1 |
+| rule_intelligence_ms | 10.0 | 9.3 | 13.9 | 18.9 |
+| scoring_ms | 3.5 | 3.3 | 6.0 | 6.4 |
+| validation_ms | 0.2 | 0.2 | 0.3 | 0.4 |
+| total_ms | 56.8 | 15.0 | 764.5 | 809.1 |
 
-Wall-clock per document: mean 0.03s, median 0.01s, p95 0.51s.
+Wall-clock per document: mean 0.06s, median 0.01s, p95 0.76s.

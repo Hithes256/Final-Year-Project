@@ -98,6 +98,25 @@ def get_analysis(pdf_bytes: bytes, mode_flag: str):
     return key, cache[key]
 
 
+def auto_stage_pending(analysis: dict, pdf_bytes: bytes, doc_name: str, cache_key: str) -> dict:
+    """Automatically stage review-required documents in encrypted temporary custody (never main SQL)."""
+    cache = st.session_state.setdefault("staged_review_cache", {})
+    if cache_key not in cache:
+        try:
+            cache[cache_key] = pl.store_analysis(
+                analysis, pdf_bytes, ks, allow_duplicate=False, filename=doc_name
+            )
+        except db.DuplicateDocumentError as e:
+            cache[cache_key] = {
+                "doc_id": None,
+                "status": "PENDING_REVIEW",
+                "protection_level": "PQC",
+                "in_sql_registry": False,
+                "duplicate_msg": str(e),
+            }
+    return cache[cache_key]
+
+
 def store_ui(analysis, pdf_bytes, label, doc_name: str):
     allow_dup = st.checkbox("Store even if this exact PDF is already in the registry", key="allow_dup")
     if st.button(label, type="primary", key="store_btn"):
@@ -169,9 +188,34 @@ if "pdf_bytes" in st.session_state:
         with st.expander("Extracted text (preview, page 1)"):
             st.text(A["pages"][0].text[:3000])
     if not A["ok"]:
-        st.error(f"Cannot analyse this document automatically: {A.get('error')}")
-        st.warning("It will be held encrypted under PQC custody for **Human Review** (certificate & release blocked).")
-        store_ui(A, pdf_bytes, "Send to Human Review Queue (hold encrypted under PQC)", doc_name)
+        staged = auto_stage_pending(A, pdf_bytes, doc_name, key)
+        st.error(f"⛔ Cannot read this document reliably: {A.get('error')}")
+        st.warning(
+            "It has been automatically sent to the **Human Review Queue** in encrypted temporary custody (PQC) "
+            "and was **not** added to the main SQL registry."
+        )
+        render_review_summary_details(
+            doc_name=doc_name,
+            doc_type=(A.get("display") or {}).get("doc_type", "Unreadable"),
+            doc_category=(A.get("display") or {}).get("document_category", "UNREADABLE"),
+            case_type=(A.get("display") or {}).get("case_type", "UNCERTAIN"),
+            sensitivity_level="HIGH",
+            sensitivity_score=None,
+            recommended_protection="PQC",
+            applied_protection="PQC",
+            breakdown={},
+            validation=A.get("validation") or {},
+            analysis_error=A.get("error"),
+            plaintext_bytes=len(pdf_bytes),
+            is_legal=False,
+        )
+        if staged.get("duplicate_msg"):
+            st.info(f"Already held or registered: {staged['duplicate_msg']}")
+        elif staged.get("doc_id"):
+            st.info(
+                f"🔒 Staged in encrypted temporary storage (`{staged['doc_id']}`). "
+                "Open **Review Queue** in the sidebar to Approve, Reject, or Request Re-evaluation."
+            )
         st.stop()
 
     D, V, S = A["display"], A["validation"], A["sensitivity"]
@@ -188,23 +232,31 @@ if "pdf_bytes" in st.session_state:
     with c1:
         st.metric("Legal judgment?", "YES" if D["is_legal"] else "NO", f"{D['legal_conf']}% confidence")
         st.metric("Document category", D.get("document_category", "VALID_LEGAL_JUDGMENT"))
-        st.metric("Document type", D["doc_type"])
-        st.metric("Case type", D["case_type"])
+        st.metric("Document type", D.get("document_subtype") or D["doc_type"])
+        st.metric(
+            "Case category",
+            f"{D.get('case_category', D['case_type'])} ({D.get('case_confidence', 0)}%)",
+            delta="Conflict detected" if D.get("case_conflict") else D["case_type"],
+        )
     with c2:
         st.json(D["metadata"])
 
     # ------------------------------------------------------------------ validation
     st.markdown("## 3 · Deterministic validation & Human Approval Gate")
     if V["review_required"]:
-        st.error(
-            "⚠️ REVIEW REQUIRED — Sensitive information or uncertain classification detected. "
-            "This document must go through the Human Review Queue before final release and certificate generation."
-        )
+        staged = auto_stage_pending(A, pdf_bytes, doc_name, key)
+        if V.get("notice_message"):
+            st.error(f"⚠️ {V['notice_message']}")
+        else:
+            st.error(
+                "⚠️ SENT TO HUMAN APPROVAL — Doubtful, conflicting, or incomplete document detected. "
+                "Held in encrypted temporary custody and NOT added to the main SQL registry."
+            )
         render_review_summary_details(
             doc_name=doc_name,
-            doc_type=D["doc_type"],
+            doc_type=D.get("document_subtype") or D["doc_type"],
             doc_category=D.get("document_category", "UNKNOWN"),
-            case_type=D["case_type"],
+            case_type=D.get("case_category") or D["case_type"],
             sensitivity_level=S["sensitivity_level"],
             sensitivity_score=S["sensitivity_score"],
             recommended_protection=A["computed_protection"],
@@ -212,9 +264,24 @@ if "pdf_bytes" in st.session_state:
             breakdown=S["breakdown"],
             validation=V,
             policy_reason=S.get("policy_reason"),
+            plaintext_bytes=len(pdf_bytes),
+            metadata=D.get("metadata"),
+            is_legal=D.get("is_legal"),
+            legal_conf=D.get("legal_conf"),
         )
+    elif V.get("non_legal_blocked"):
+        nl_res = auto_stage_pending(A, pdf_bytes, doc_name, key)
+        subtype = D.get("non_legal_subtype") or "General Non-Legal Document"
+        st.warning(
+            f"🚫 **NON-LEGAL DOCUMENT (`{subtype}`)** — This file is clearly not a legal judgment and was **not** added "
+            "to the SQL judgment registry or the Human Review Queue under the current policy."
+        )
+        st.caption(V.get("what_identified", ""))
     else:
-        st.success("No sensitive information or uncertainty flags detected: eligible for standard processing.")
+        st.success(
+            f"Verified legal judgment (**{D.get('case_category', D['case_type'])}**, "
+            f"legal confidence {D['legal_conf']}%): eligible for automatic storage with **{A['computed_protection']}** protection."
+        )
 
     # ------------------------------------------------------------------ scoring
     st.markdown("## 4 · Explainable sensitivity score")
@@ -262,13 +329,29 @@ if "pdf_bytes" in st.session_state:
     # ------------------------------------------------------------------ routing & storage
     st.markdown("## 5 · Protection routing & human-gated storage")
     if V["review_required"]:
-        st.warning(
-            f"Recommended protection: **{A['computed_protection']}** | Custody while pending review: **PQC (fail-closed)**. "
-            f"Certificate generation and release require human approval in the **Review Queue**."
+        if staged.get("duplicate_msg"):
+            st.info(f"Already held or registered: {staged['duplicate_msg']}")
+        else:
+            st.warning(
+                f"Queued automatically for Human Approval | Document ID: `{staged.get('doc_id')}` | "
+                f"Recommended final protection: **{A['computed_protection']}** | "
+                f"Encrypted temporary custody: **PQC** | Main SQL Registry: **Not inserted until approved**."
+            )
+        st.info(
+            "🔒 Certificate generation, decryption, and SQL registry storage are blocked until an authorized reviewer "
+            "approves this document in the **Review Queue**."
         )
-        store_ui(A, pdf_bytes, "Send to Human Review Queue (hold under PQC)", doc_name)
+    elif V.get("non_legal_blocked"):
+        st.info(
+            f"🚫 Non-legal handling complete (status: `{nl_res.get('status', 'NON_LEGAL')}`, "
+            f"retention: `{nl_res.get('retention_action', config.REJECTED_RETENTION_POLICY)}`, "
+            "SQL registry: `not inserted`, Review Queue: `skipped per policy`)."
+        )
     else:
-        st.info(f"Level **{level}** → AES-256-GCM with the persisted storage key (header bound as AAD).")
+        if A["computed_protection"] == "PQC":
+            st.info(f"Level **{level}** → PQC protection (ML-KEM-768 + ML-DSA-65 + AES-256-GCM).")
+        else:
+            st.info(f"Level **{level}** → AES-256-GCM with the persisted storage key (header bound as AAD).")
         store_ui(A, pdf_bytes, "Process & store securely", doc_name)
 
 st.markdown("---")

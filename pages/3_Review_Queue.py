@@ -22,20 +22,23 @@ ks = require_keystore()
 lock_button()
 st.title("🧑‍⚖️ Human Review & Approval Queue")
 
-pending = db.list_documents(status="PENDING_REVIEW")
-st.metric("Documents awaiting review", len(pending))
+pending = pl.list_pending_reviews(ks)
+st.metric("Documents awaiting review (encrypted temporary storage)", len(pending))
 
 if st.session_state.get("last_approved_doc_id"):
     approved_id = st.session_state["last_approved_doc_id"]
     row_ok = db.get_document(approved_id)
     if row_ok and row_ok["status"] == "APPROVED":
-        st.success(f"Document `{approved_id}` approved under **{row_ok['protection_level']}** protection.")
+        st.success(f"Document `{approved_id}` approved under **{row_ok['protection_level']}** protection and stored in the main SQL registry.")
         st.download_button(
             "📄 Download finalized processing certificate (PDF)",
             data=pl.certificate_for(approved_id, ks),
             file_name=f"certificate_{approved_id}.pdf",
             mime="application/pdf",
         )
+
+if st.session_state.get("last_review_message"):
+    st.info(st.session_state.pop("last_review_message"))
 
 if not pending:
     st.success("Nothing is waiting for review.")
@@ -67,10 +70,11 @@ render_review_summary_details(
     validation=val,
     policy_reason=sens.get("policy_reason"),
     analysis_error=sens.get("analysis_error"),
+    plaintext_bytes=rec.get("plaintext_bytes"),
+    metadata=sens.get("metadata"),
+    is_legal=sens.get("is_legal_document"),
+    legal_conf=sens.get("legal_confidence"),
 )
-
-with st.expander("Extracted case metadata (encrypted vault)"):
-    st.json(sens.get("metadata", {}))
 
 if sens.get("re_evaluations"):
     with st.expander(f"Re-evaluation history ({len(sens['re_evaluations'])})"):
@@ -115,8 +119,17 @@ with st.form("review"):
             )
             if decision == "APPROVE":
                 st.session_state["last_approved_doc_id"] = doc_id
+            elif decision == "REJECT":
+                st.session_state.pop("last_approved_doc_id", None)
+                st.session_state["last_review_message"] = (
+                    f"⛔ Document `{doc_id}` was rejected (action: `{out.get('retention_action') or config.REJECTED_RETENTION_POLICY}`) "
+                    "and was NOT inserted into the main SQL registry."
+                )
             else:
                 st.session_state.pop("last_approved_doc_id", None)
+                st.session_state["last_review_message"] = (
+                    f"🔄 Document `{doc_id}` was re-evaluated (`{reeval_mode}`) and remains in the Review Queue."
+                )
             st.success(f"Decision '{decision}' recorded in the audit trail.")
             st.rerun()
         except ValueError as e:

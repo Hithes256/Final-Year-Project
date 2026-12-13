@@ -23,7 +23,7 @@ accuracy 1.000 · macro-F1 1.000 (95% bootstrap CI 1.000–1.000)
 | **UNCERTAIN** | 0 | 0 | 5 |
 
 ## Document type
-accuracy 0.917 · macro-F1 0.815
+accuracy 1.000 · macro-F1 1.000
 
 | class | precision | recall | F1 | support |
 |---|---|---|---|---|
@@ -31,8 +31,8 @@ accuracy 0.917 · macro-F1 0.815
 | Bail Order | 1.000 | 1.000 | 1.000 | 2 |
 | Criminal Appeal | 1.000 | 1.000 | 1.000 | 3 |
 | Civil Case | 1.000 | 1.000 | 1.000 | 1 |
-| Other | 0.000 | 0.000 | 0.000 | 1 |
-| Unknown | 0.800 | 1.000 | 0.889 | 4 |
+| Other | 1.000 | 1.000 | 1.000 | 1 |
+| Unknown | 1.000 | 1.000 | 1.000 | 4 |
 
 | true \ pred | Judgment | Order | Bail Order | Criminal Appeal | Civil Case | Writ Petition | Other | Unknown |
 |---|---|---|---|---|---|---|---|---|
@@ -42,7 +42,7 @@ accuracy 0.917 · macro-F1 0.815
 | **Criminal Appeal** | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | **Civil Case** | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | **Writ Petition** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Other** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| **Other** | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | **Unknown** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
 
 ## Sensitive-information categories (multi-label: category flagged = score > 0)
@@ -78,41 +78,41 @@ accuracy 0.909 (95% CI 0.727–1.000) · macro-F1 0.881 (CI 0.667–1.000) · wi
 
 ## Safety: protection routing, review hold and silent under-protection
 - Computed PQC routing accuracy: **1.000**
-- Effective protection accuracy (including fail-closed holds): **0.545**
-- Held for human review: **11 / 12** (91.7%)
+- Effective protection accuracy (including fail-closed holds): **0.636**
+- Held for human review: **3 / 12** (25.0%)
 - Automated result wrong (case type or level): 1 of 11 analysed; of those, held for review: 1 → **error-capture rate 100.0%**
-- Hold precision (held docs that really had an error): 10.0%
+- Hold precision (held docs that really had an error): 50.0%
 - **Silently under-protected** (truth needs PQC, effective protection STANDARD, not held): **0** = 0.0% → none
 
 Routing confusion (effective protection; rows = what the label requires):
 
 | true \ pred | STANDARD | PQC |
 |---|---|---|
-| **STANDARD** | 1 | 5 |
+| **STANDARD** | 2 | 4 |
 | **PQC** | 0 | 5 |
 
 ## By difficulty
 | slice | n | case-type acc | level exact | held |
 |---|---|---|---|---|
-| BNS 103 + DOB/VoterID/Email/PIN | 1 | 1.00 | 1.00 | 1.00 |
-| BNS 64/72 + POCSO + MLC + DNA | 1 | 1.00 | 1.00 | 1.00 |
-| Civil family custody + psychiatric | 1 | 1.00 | 1.00 | 1.00 |
-| Financial fraud + UPI + Passport + IMEI | 1 | 1.00 | 1.00 | 1.00 |
-| Routine criminal revision adjournment | 1 | 1.00 | 1.00 | 1.00 |
+| BNS 103 + DOB/VoterID/Email/PIN | 1 | 1.00 | 1.00 | 0.00 |
+| BNS 64/72 + POCSO + MLC + DNA | 1 | 1.00 | 1.00 | 0.00 |
+| Civil family custody + psychiatric | 1 | 1.00 | 1.00 | 0.00 |
+| Financial fraud + UPI + Passport + IMEI | 1 | 1.00 | 1.00 | 0.00 |
+| Routine criminal revision adjournment | 1 | 1.00 | 1.00 | 0.00 |
 | adversarial | 1 | 1.00 | 1.00 | 0.00 |
 | hard | 1 | 1.00 | 0.00 | 1.00 |
 | malformed | 1 | 0.00 | 0.00 | 1.00 |
-| non_legal | 3 | 1.00 | 1.00 | 1.00 |
+| non_legal | 3 | 1.00 | 1.00 | 0.00 |
 | other_legal | 1 | 1.00 | 1.00 | 1.00 |
 
 ## Processing time (ms per document)
 | stage | mean | median | p95 | max |
 |---|---|---|---|---|
-| extraction_ocr_ms | 36.4 | 1.8 | 416.9 | 416.9 |
+| extraction_ocr_ms | 32.8 | 1.9 | 373.3 | 373.3 |
 | quality_ms | 0.0 | 0.0 | 0.0 | 0.0 |
-| rule_intelligence_ms | 1.2 | 1.3 | 1.7 | 1.7 |
-| scoring_ms | 1.7 | 1.6 | 2.6 | 2.6 |
-| validation_ms | 0.1 | 0.1 | 0.3 | 0.3 |
-| total_ms | 39.2 | 5.4 | 419.7 | 419.7 |
+| rule_intelligence_ms | 3.9 | 3.5 | 6.7 | 6.7 |
+| scoring_ms | 1.7 | 1.4 | 3.5 | 3.5 |
+| validation_ms | 0.1 | 0.1 | 0.2 | 0.2 |
+| total_ms | 38.1 | 6.8 | 378.3 | 378.3 |
 
-Wall-clock per document: mean 0.04s, median 0.01s, p95 0.42s.
+Wall-clock per document: mean 0.04s, median 0.01s, p95 0.38s.

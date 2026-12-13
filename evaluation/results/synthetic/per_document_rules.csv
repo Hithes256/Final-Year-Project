@@ -1,39 +1,39 @@
 doc_id,difficulty,analysed,true_case,pred_case,true_doc_type,pred_doc_type,true_level,pred_level,pred_score,held_for_review,computed_protection,effective_protection,true_categories,pred_categories,suppressed_total,total_ms
-L01,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,0,17.72
-L02,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,LOW,LOW,0,False,STANDARD,STANDARD,,,0,5.42
-L03,adversarial,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,0,5.08
-L04,easy,True,CRIMINAL,CRIMINAL,Order,Order,LOW,LOW,0,False,STANDARD,STANDARD,,,0,5.83
-L05,adversarial,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,1,5.96
-L06,easy,True,CRIMINAL,CRIMINAL,Order,Other,LOW,LOW,0,False,STANDARD,STANDARD,,,0,6.74
-L07,adversarial,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,2,5.79
-M01,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,MEDIUM,MEDIUM,31,True,STANDARD,PQC,"personal,evidence","personal,evidence",0,6.17
-M02,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,MEDIUM,MEDIUM,31,True,STANDARD,PQC,"personal,evidence","personal,evidence",0,6.59
-M03,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,MEDIUM,LOW,8,True,STANDARD,PQC,"financial,evidence",financial,0,5.61
-M04,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,MEDIUM,MEDIUM,31,True,STANDARD,PQC,"personal,evidence","personal,evidence",0,8.12
-M05,easy,True,CRIMINAL,CRIMINAL,Order,Order,MEDIUM,MEDIUM,31,True,STANDARD,PQC,"personal,evidence","personal,evidence",0,6.9
-M06,hard,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,MEDIUM,MEDIUM,31,True,STANDARD,PQC,"personal,evidence","personal,evidence",0,543.08
-H01,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"personal,victim,medical,evidence,sensitive_offence","personal,victim,medical,evidence,sensitive_offence",0,6.12
-H02,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,HIGH,HIGH,61,True,PQC,PQC,"personal,evidence,sensitive_offence","personal,evidence,sensitive_offence",0,6.43
-H03,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"personal,victim,medical,evidence,sensitive_offence","personal,victim,medical,evidence,sensitive_offence",0,7.79
-H04,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,HIGH,HIGH,61,True,PQC,PQC,"personal,financial,evidence","personal,financial,evidence",1,7.42
-H05,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"victim,medical,evidence,sensitive_offence","victim,medical,evidence,sensitive_offence",0,11.06
-H06,easy,True,CRIMINAL,CRIMINAL,Writ Petition,Writ Petition,HIGH,HIGH,61,True,PQC,PQC,"personal,victim,medical,evidence,sensitive_offence","personal,victim,sensitive_offence",0,5.98
-H07,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,HIGH,HIGH,61,True,PQC,PQC,"personal,victim,financial,evidence","personal,victim,financial,evidence",0,5.76
-H08,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"victim,medical,evidence,sensitive_offence","victim,medical,evidence,sensitive_offence",0,5.07
-H09,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"personal,victim,medical,sensitive_offence","personal,victim,medical",0,4.73
-C01,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,True,PQC,PQC,"personal,victim,medical,evidence,confidential,sensitive_offence","personal,victim,medical,evidence,confidential,sensitive_offence",0,5.71
-C02,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,True,PQC,PQC,"victim,medical,evidence,confidential,sensitive_offence","victim,medical,evidence,confidential,sensitive_offence",0,5.85
-C03,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,True,PQC,PQC,"evidence,confidential,sensitive_offence","evidence,confidential,sensitive_offence",0,4.98
-C04,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,True,PQC,PQC,"victim,medical,evidence,confidential,sensitive_offence","victim,medical,evidence,confidential,sensitive_offence",0,4.94
-C05,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,True,PQC,PQC,"personal,victim,medical,evidence,confidential,sensitive_offence","personal,victim,medical,evidence,confidential,sensitive_offence",0,511.61
-C06,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,True,PQC,PQC,"victim,medical,confidential,sensitive_offence","medical,confidential,sensitive_offence",0,5.5
-N01,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,MEDIUM,MEDIUM,31,True,STANDARD,PQC,personal,personal,0,5.64
-N02,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,LOW,LOW,0,False,STANDARD,STANDARD,,,0,4.75
-N03,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,HIGH,HIGH,61,True,PQC,PQC,"personal,medical,confidential","personal,victim,medical,confidential",0,6.46
-N04,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,MEDIUM,MEDIUM,31,True,STANDARD,PQC,personal,personal,0,5.15
-N05,hard,True,NON_CRIMINAL,NON_CRIMINAL,Writ Petition,Writ Petition,LOW,LOW,0,False,STANDARD,STANDARD,,,0,5.14
-N06,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,LOW,LOW,0,False,STANDARD,STANDARD,,,0,4.42
-X01,easy,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,LOW,LOW,0,True,STANDARD,PQC,,,0,6.68
-X02,easy,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,LOW,LOW,0,True,STANDARD,PQC,,,0,4.4
-F01,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"victim,medical,evidence,sensitive_offence","victim,medical,evidence,sensitive_offence",0,5.91
-F02,hard,True,CRIMINAL,CRIMINAL,Judgment,Judgment,MEDIUM,MEDIUM,31,True,STANDARD,PQC,"personal,evidence","personal,evidence",0,7.58
+L01,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,0,26.88
+L02,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,LOW,LOW,0,False,STANDARD,STANDARD,,,0,15.02
+L03,adversarial,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,0,13.76
+L04,easy,True,CRIMINAL,CRIMINAL,Order,Order,LOW,LOW,0,False,STANDARD,STANDARD,,,0,15.6
+L05,adversarial,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,1,14.91
+L06,easy,True,CRIMINAL,CRIMINAL,Order,Other,LOW,LOW,0,False,STANDARD,STANDARD,,,0,13.54
+L07,adversarial,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,LOW,LOW,0,False,STANDARD,STANDARD,,,2,16.28
+M01,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,MEDIUM,MEDIUM,31,False,STANDARD,STANDARD,"personal,evidence","personal,evidence",0,16.32
+M02,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,MEDIUM,MEDIUM,31,False,STANDARD,STANDARD,"personal,evidence","personal,evidence",0,14.79
+M03,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,MEDIUM,LOW,8,False,STANDARD,STANDARD,"financial,evidence",financial,0,13.92
+M04,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,MEDIUM,MEDIUM,31,False,STANDARD,STANDARD,"personal,evidence","personal,evidence",0,16.59
+M05,easy,True,CRIMINAL,CRIMINAL,Order,Order,MEDIUM,MEDIUM,31,False,STANDARD,STANDARD,"personal,evidence","personal,evidence",0,15.34
+M06,hard,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,MEDIUM,MEDIUM,31,True,STANDARD,PQC,"personal,evidence","personal,evidence",0,764.48
+H01,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,False,PQC,PQC,"personal,victim,medical,evidence,sensitive_offence","personal,victim,medical,evidence,sensitive_offence",0,19.31
+H02,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,HIGH,HIGH,61,False,PQC,PQC,"personal,evidence,sensitive_offence","personal,evidence,sensitive_offence",0,19.41
+H03,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,False,PQC,PQC,"personal,victim,medical,evidence,sensitive_offence","personal,victim,medical,evidence,sensitive_offence",0,14.69
+H04,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,HIGH,HIGH,61,False,PQC,PQC,"personal,financial,evidence","personal,financial,evidence",1,21.95
+H05,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,False,PQC,PQC,"victim,medical,evidence,sensitive_offence","victim,medical,evidence,sensitive_offence",0,29.16
+H06,easy,True,CRIMINAL,CRIMINAL,Writ Petition,Writ Petition,HIGH,HIGH,61,False,PQC,PQC,"personal,victim,medical,evidence,sensitive_offence","personal,victim,sensitive_offence",0,19.67
+H07,easy,True,CRIMINAL,CRIMINAL,Bail Order,Bail Order,HIGH,HIGH,61,False,PQC,PQC,"personal,victim,financial,evidence","personal,victim,financial,evidence",0,17.93
+H08,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,False,PQC,PQC,"victim,medical,evidence,sensitive_offence","victim,medical,evidence,sensitive_offence",0,16.4
+H09,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,True,PQC,PQC,"personal,victim,medical,sensitive_offence","personal,victim,medical",0,17.64
+C01,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,False,PQC,PQC,"personal,victim,medical,evidence,confidential,sensitive_offence","personal,victim,medical,evidence,confidential,sensitive_offence",0,23.16
+C02,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,False,PQC,PQC,"victim,medical,evidence,confidential,sensitive_offence","victim,medical,evidence,confidential,sensitive_offence",0,14.7
+C03,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,False,PQC,PQC,"evidence,confidential,sensitive_offence","evidence,confidential,sensitive_offence",0,14.7
+C04,easy,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,False,PQC,PQC,"victim,medical,evidence,confidential,sensitive_offence","victim,medical,evidence,confidential,sensitive_offence",0,18.54
+C05,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,True,PQC,PQC,"personal,victim,medical,evidence,confidential,sensitive_offence","personal,victim,medical,evidence,confidential,sensitive_offence",0,809.11
+C06,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,CRITICAL,CRITICAL,81,False,PQC,PQC,"victim,medical,confidential,sensitive_offence","medical,confidential,sensitive_offence",0,14.54
+N01,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,MEDIUM,MEDIUM,31,False,STANDARD,STANDARD,personal,personal,0,14.04
+N02,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,LOW,LOW,0,False,STANDARD,STANDARD,,,0,13.68
+N03,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,HIGH,HIGH,61,False,PQC,PQC,"personal,medical,confidential","personal,victim,medical,confidential",0,14.51
+N04,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,MEDIUM,MEDIUM,31,False,STANDARD,STANDARD,personal,personal,0,11.73
+N05,hard,True,NON_CRIMINAL,NON_CRIMINAL,Writ Petition,Writ Petition,LOW,LOW,0,False,STANDARD,STANDARD,,,0,12.2
+N06,easy,True,NON_CRIMINAL,NON_CRIMINAL,Civil Case,Civil Case,LOW,LOW,0,False,STANDARD,STANDARD,,,0,14.05
+X01,easy,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,LOW,LOW,0,False,STANDARD,PQC,,,0,11.79
+X02,easy,True,UNCERTAIN,UNCERTAIN,Unknown,Unknown,LOW,LOW,0,False,STANDARD,PQC,,,0,11.35
+F01,hard,True,CRIMINAL,CRIMINAL,Criminal Appeal,Criminal Appeal,HIGH,HIGH,61,False,PQC,PQC,"victim,medical,evidence,sensitive_offence","victim,medical,evidence,sensitive_offence",0,13.88
+F02,hard,True,CRIMINAL,CRIMINAL,Judgment,Judgment,MEDIUM,MEDIUM,31,False,STANDARD,STANDARD,"personal,evidence","personal,evidence",0,14.7

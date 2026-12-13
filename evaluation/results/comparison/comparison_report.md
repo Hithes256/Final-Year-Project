@@ -20,11 +20,11 @@ Documents: 38 · repeats per document: 3 · AMD64 Family 25 Model 116 Stepping 1
 | Level within one step | 0.816 | 1.000 | 1.000 |
 | Level under-estimated | 0.395 | 0.026 | 0.026 |
 | Computed PQC routing accuracy | 0.658 | 1.000 | 1.000 |
-| Effective protection accuracy | 0.658 | 0.711 | 0.658 |
-| **Silently under-protected** (docs) | 3 | 0 | 0 |
-| Held for human review | 24/38 | 28/38 | 30/38 |
-| Error-capture rate of the hold | 0.733 | 1.000 | 1.000 |
-| Wall-clock ms / document (mean · p95) | 31 · 502 | 32 · 503 | 33 · 518 |
+| Effective protection accuracy | 0.711 | 0.921 | 0.921 |
+| **Silently under-protected** (docs) | 8 | 0 | 0 |
+| Held for human review | 6/38 | 3/38 | 2/38 |
+| Error-capture rate of the hold | 0.333 | 0.000 | 0.000 |
+| Wall-clock ms / document (mean · p95) | 35 · 512 | 37 · 531 | 35 · 477 |
 | Run-to-run consistency | 100.0% (3 runs) | 100.0% (3 runs) | 100.0% (3 runs) |
 
 ## Historical v2.0 vs Newly Measured v3.0 Comparison (38-doc shipped benchmark)
@@ -34,9 +34,9 @@ Documents: 38 · repeats per document: 3 · AMD64 Family 25 Model 116 Stepping 1
 | Historical v2.0: Regex Only | 1.000 | 0.360 | 0.529 | 0.000 | 0.640 | 0.316 | 0.579 | 13 | 45.1 |
 | Historical v2.0: Regex + Keywords + Guard | 0.975 | 0.888 | 0.929 | 0.011 | 0.112 | 0.316 | 0.526 | 15 | 42.3 |
 | Historical v2.0: Regex + Keywords (no Guard) | 0.975 | 0.888 | 0.929 | 0.011 | 0.112 | 0.316 | 0.474 | 17 | 43.9 |
-| **New v3.0: New Regex only (v3)** | 1.000 | 0.371 | 0.541 | 0.000 | 0.629 | 0.605 | 0.658 | 3 | 30.7 |
-| **New v3.0: New Regex + Keywords + Guard (v3)** | 0.988 | 0.944 | 0.966 | 0.006 | 0.056 | 0.974 | 0.711 | 0 | 32.1 |
-| **New v3.0: New Regex + Keywords, no Guard (v3)** | 0.955 | 0.944 | 0.949 | 0.023 | 0.056 | 0.947 | 0.658 | 0 | 32.6 |
+| **New v3.0: New Regex only (v3)** | 1.000 | 0.371 | 0.541 | 0.000 | 0.629 | 0.605 | 0.711 | 8 | 35.3 |
+| **New v3.0: New Regex + Keywords + Guard (v3)** | 0.988 | 0.944 | 0.966 | 0.006 | 0.056 | 0.974 | 0.921 | 0 | 37.5 |
+| **New v3.0: New Regex + Keywords, no Guard (v3)** | 0.955 | 0.944 | 0.949 | 0.023 | 0.056 | 0.947 | 0.921 | 0 | 35.1 |
 
 ## Per-category comparison (Precision / Recall / F1 / FPR / FNR)
 
@@ -57,11 +57,11 @@ Documents: 38 · repeats per document: 3 · AMD64 Family 25 Model 116 Stepping 1
 | regex vs rules | case_type | 38 | 0 | 0 | 1.0000 |
 | regex vs rules | level | 38 | 0 | 14 | 0.0001 |
 | regex vs rules | category_decisions | 266 | 1 | 51 | 0.0000 |
-| regex vs rules | needs_pqc_protected | 17 | 0 | 3 | 0.2500 |
+| regex vs rules | needs_pqc_protected | 17 | 0 | 8 | 0.0078 |
 | regex vs rules_noguard | case_type | 38 | 0 | 0 | 1.0000 |
 | regex vs rules_noguard | level | 38 | 1 | 14 | 0.0010 |
 | regex vs rules_noguard | category_decisions | 266 | 4 | 51 | 0.0000 |
-| regex vs rules_noguard | needs_pqc_protected | 17 | 0 | 3 | 0.2500 |
+| regex vs rules_noguard | needs_pqc_protected | 17 | 0 | 8 | 0.0078 |
 | rules vs rules_noguard | case_type | 38 | 0 | 0 | 1.0000 |
 | rules vs rules_noguard | level | 38 | 1 | 0 | 1.0000 |
 | rules vs rules_noguard | category_decisions | 266 | 3 | 0 | 0.2500 |
@@ -80,6 +80,6 @@ Documents: 38 · repeats per document: 3 · AMD64 Family 25 Model 116 Stepping 1
 
 ## Silent under-protection (documents whose label needs PQC but were routed STANDARD and not held)
 
-- New Regex only (v3): ['H05', 'C03', 'C04']
+- New Regex only (v3): ['H02', 'H04', 'H05', 'H06', 'H07', 'C02', 'C03', 'C04']
 - New Regex + Keywords + Guard (v3): none
 - New Regex + Keywords, no Guard (v3): none

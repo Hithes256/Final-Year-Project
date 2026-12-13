@@ -1,30 +1,31 @@
-"""Centralised offline pipeline — the ONE place where document analysis, routing, protection,
-registry and review logic live.
+"""Centralised offline pipeline — analysis, strict pre-SQL approval staging, protection,
+registry and review logic.
 
-    analyze_pdf()      PDF -> page-wise extraction/OCR -> text quality -> document validation ->
-                       offline detection engine (Regex + Keywords + Context + Ambiguity Guard) ->
-                       explainable sensitivity scoring -> deterministic validation
-    store_analysis()   routing -> seal (AES-GCM [+ ML-KEM-768/HKDF + ML-DSA-65]) -> encrypted registry row
-    process_pdf()      analyze + store
-    decrypt_document() verify-then-decrypt + audit
-    review_document()  human decision on a held document
-    certificate_for()  privacy-preserving PDF certificate
-
-Review policy: a document that needs human review (or fails extraction/quality) is stored FAIL-CLOSED
-under full PQC protection with status PENDING_REVIEW; it is not released to normal access until a
-reviewer approves it.
+    analyze_pdf()      PDF -> page-wise extraction/OCR -> quality -> legal/criminal validation ->
+                       offline detection (Regex + Keywords + Context + Ambiguity Guard) ->
+                       explainable sensitivity scoring -> validation gate
+    store_analysis()   If review_required -> encrypted PQC temporary staging (NO SQL row)
+                       If clean criminal LOW -> seal STANDARD + main SQL registry row
+    process_pdf()      analyze + store/stage
+    review_document()  APPROVE (seal final protection + insert SQL + unlock certificate) |
+                       REJECT (quarantine/purge + audit log, NO SQL row) |
+                       RE_EVALUATE (decrypt pending, re-run analysis, keep out of SQL)
+    decrypt_document() verify-then-decrypt + audit (read-only on encrypted files)
+    certificate_for()  privacy-preserving PDF certificate (APPROVED / ACTIVE only)
 """
 from __future__ import annotations
 
 import json
 import shutil
 import time
+import uuid
 from datetime import datetime, timezone
 
 import config
 from database import database as db
 from modules import detection_modes as dm
 from modules import metadata_vault as vault
+from modules import pending_storage as ps
 from modules.certificate import build_certificate_data, generate_certificate
 from modules.detection.engine import run_detection
 from modules.document_intelligence import (
@@ -38,7 +39,7 @@ from modules.secure_storage import SecurityError, open_document, seal_document
 from modules.sensitivity_engine import compute_sensitivity, redact_breakdown
 from modules.text_quality import summarize_document_quality
 from modules.timing import StageTimer
-from modules.validation import validate_analysis
+from modules.validation import NON_CRIMINAL_OR_NON_LEGAL_NOTICE, validate_analysis
 
 
 def _extraction_summary(pages) -> str:
@@ -49,11 +50,7 @@ def _extraction_summary(pages) -> str:
 
 
 def analyze_pdf(pdf_bytes: bytes, ocr_fn=None, progress=None, mode: str | None = None) -> dict:
-    """Analyze a PDF completely offline using deterministic regex/keyword/context rules.
-
-    `mode`: "rules" (default: Regex + Domain Keywords + Context + Ambiguity Guard)
-            or "regex" (pure syntax patterns only).
-    """
+    """Analyze a PDF completely offline using deterministic regex/keyword/context rules."""
     timer = StageTimer()
     chosen_mode = dm.resolve_mode(mode)
     out = {"ok": False, "analysis_mode": chosen_mode}
@@ -68,7 +65,20 @@ def analyze_pdf(pdf_bytes: bytes, ocr_fn=None, progress=None, mode: str | None =
             reason="unreadable_pdf",
             error=str(e),
             pages=[],
-            display={"document_category": "UNREADABLE_DOCUMENT"},
+            display={"document_category": "UNREADABLE_DOCUMENT", "is_legal": False, "case_type": "UNCERTAIN", "doc_type": "Unknown"},
+            validation={
+                "review_required": True,
+                "non_criminal_or_non_legal": True,
+                "notice_message": NON_CRIMINAL_OR_NON_LEGAL_NOTICE,
+                "what_identified": "Unreadable or corrupted PDF file.",
+                "what_missing": ["Valid readable PDF pages."],
+                "what_needs_verification": ["Verify whether the uploaded file is corrupted, password-protected, or valid."],
+                "reasons": [f"PDF could not be read: {e}"],
+                "conflicts": [],
+                "notes": [],
+                "uncertain_items": [f"Unreadable PDF: {e}"],
+                "status_recommendation": "PENDING_REVIEW",
+            },
             timings_ms=timer.as_dict(),
         )
         return out
@@ -86,10 +96,24 @@ def analyze_pdf(pdf_bytes: bytes, ocr_fn=None, progress=None, mode: str | None =
         extraction_summary=_extraction_summary(pages),
     )
     if not quality["is_usable"]:
+        err = "; ".join(quality["reasons"]) or "unusable text"
         out.update(
             reason="text_quality_failed",
-            error="; ".join(quality["reasons"]) or "unusable text",
-            display={"document_category": "UNREADABLE_DOCUMENT"},
+            error=err,
+            display={"document_category": "UNREADABLE_DOCUMENT", "is_legal": False, "case_type": "UNCERTAIN", "doc_type": "Unknown"},
+            validation={
+                "review_required": True,
+                "non_criminal_or_non_legal": True,
+                "notice_message": NON_CRIMINAL_OR_NON_LEGAL_NOTICE,
+                "what_identified": "Document contains unreadable, blank, or garbled text.",
+                "what_missing": ["Usable readable text across pages."],
+                "what_needs_verification": ["Inspect scanned pages or re-upload a clearer copy."],
+                "reasons": [f"Text quality check failed: {err}"],
+                "conflicts": [],
+                "notes": [],
+                "uncertain_items": [f"Text extraction unusable: {err}"],
+                "status_recommendation": "PENDING_REVIEW",
+            },
             timings_ms=timer.as_dict(),
         )
         return out
@@ -125,16 +149,27 @@ def analyze_pdf(pdf_bytes: bytes, ocr_fn=None, progress=None, mode: str | None =
     display = {
         "is_legal": legal_check["is_legal_document"],
         "legal_conf": legal_check["legal_confidence"],
-        "document_category": legal_check.get("document_category", "VALID_LEGAL_JUDGMENT" if legal_check["is_legal_document"] else "NON_LEGAL_DOCUMENT"),
+        "document_category": legal_check.get(
+            "document_category",
+            "VALID_LEGAL_JUDGMENT" if legal_check["is_legal_document"] else "NON_LEGAL_DOCUMENT",
+        ),
         "non_legal_subtype": legal_check.get("non_legal_subtype"),
+        "other_legal_subtype": legal_check.get("other_legal_subtype"),
         "doc_type": doctype_kw["document_type"],
+        "document_subtype": doctype_kw.get("document_subtype") or doctype_kw["document_type"],
         "case_type": case_kw["case_type"],
+        "case_category": case_kw.get("case_category", case_kw["case_type"]),
+        "case_confidence": case_kw.get("case_confidence", 0),
+        "case_conflict": bool(case_kw.get("case_conflict", False)),
         "metadata": metadata_kw,
     }
 
     level = sens["sensitivity_level"]
     computed = "PQC" if level in config.PQC_REQUIRED_LEVELS else "STANDARD"
     held = validation["review_required"]
+    non_legal_blocked = bool(validation.get("non_legal_blocked")) and not held
+    status_val = "NON_LEGAL" if non_legal_blocked else ("PENDING_REVIEW" if held else "ACTIVE")
+    prot_val = config.HOLD_PROTECTION_LEVEL if (held or non_legal_blocked) else computed
     out.update(
         ok=True,
         legal_check=legal_check,
@@ -146,14 +181,14 @@ def analyze_pdf(pdf_bytes: bytes, ocr_fn=None, progress=None, mode: str | None =
         sensitivity=sens,
         validation=validation,
         computed_protection=computed,
-        protection_level=config.HOLD_PROTECTION_LEVEL if held else computed,
-        status="PENDING_REVIEW" if held else "ACTIVE",
+        protection_level=prot_val,
+        status=status_val,
         timings_ms=timer.as_dict(),
     )
     return out
 
 
-# ============================================================================ storage
+# ============================================================================ storage & staging
 def _public_flags(analysis: dict) -> list:
     if analysis["ok"]:
         v = analysis["validation"]
@@ -161,46 +196,195 @@ def _public_flags(analysis: dict) -> list:
     return [analysis.get("error") or analysis.get("reason", "analysis failed")]
 
 
-def store_analysis(analysis: dict, pdf_bytes: bytes, ks, allow_duplicate: bool = False,
-                   filename: str | None = None) -> dict:
-    """Seal the PDF and write the encrypted registry row. Raises db.DuplicateDocumentError."""
+def _build_sensitive_payload(analysis: dict, filename: str | None, plaintext_bytes: int, chmac: str | None) -> dict:
+    ok = analysis["ok"]
+    sens = analysis.get("sensitivity")
+    d = analysis.get("display") or {}
+    return {
+        "document_name": filename,
+        "plaintext_bytes": plaintext_bytes,
+        "content_hmac": chmac,
+        "metadata": d.get("metadata") or {},
+        "document_category": d.get("document_category"),
+        "non_legal_subtype": d.get("non_legal_subtype"),
+        "document_type": d.get("doc_type") or "Unknown",
+        "case_type": d.get("case_type") or "UNCERTAIN",
+        "is_legal_document": bool(d.get("is_legal")) if ok else False,
+        "legal_confidence": d.get("legal_conf", 0),
+        "sensitivity_score": sens["sensitivity_score"] if sens else 0,
+        "sensitivity_level": sens["sensitivity_level"] if sens else "UNKNOWN",
+        "recommended_protection": analysis.get("computed_protection") or config.HOLD_PROTECTION_LEVEL,
+        "breakdown": sens["breakdown"] if sens else {},
+        "policy_floor_level": sens.get("policy_floor_level") if sens else None,
+        "policy_reason": sens.get("policy_reason") if sens else None,
+        "validation": analysis.get("validation")
+        or {"reasons": _public_flags(analysis), "conflicts": [], "notes": [], "uncertain_items": []},
+        "quality": {k: v for k, v in (analysis.get("quality") or {}).items() if k != "reasons"},
+        "page_count": analysis.get("page_count") or 0,
+        "extraction_summary": analysis.get("extraction_summary") or "",
+        "analysis_error": None if ok else analysis.get("error"),
+        "analysis_mode": analysis.get("analysis_mode"),
+    }
+
+
+def store_analysis(
+    analysis: dict,
+    pdf_bytes: bytes,
+    ks,
+    allow_duplicate: bool = False,
+    filename: str | None = None,
+) -> dict:
+    """Route document according to strict human-approval policy:
+      * Review required -> encrypted PQC temporary staging (NOT inserted into main SQL `documents`).
+      * Clean verified criminal judgment -> seal into secure_storage and insert into main SQL registry.
+    """
     timer = StageTimer()
     chmac = vault.content_hmac(pdf_bytes, ks.metadata_key)
     dup = db.find_by_content_hmac(chmac)
     if dup and not allow_duplicate:
         raise db.DuplicateDocumentError(dup["doc_id"])
+    pdup = ps.find_pending_by_hmac(chmac, ks)
+    if pdup and not allow_duplicate:
+        raise db.DuplicateDocumentError(pdup["doc_id"])
 
     ok = analysis["ok"]
+    val = analysis.get("validation") or {}
+    needs_review = (not ok) or bool(val.get("review_required", True))
+    non_legal_blocked = ok and bool(val.get("non_legal_blocked")) and not needs_review
     sens = analysis.get("sensitivity")
     level = sens["sensitivity_level"] if sens else "UNKNOWN"
     score = sens["sensitivity_score"] if sens else 0
-    protection = analysis["protection_level"] if ok else config.HOLD_PROTECTION_LEVEL
-    status = analysis["status"] if ok else "PENDING_REVIEW"
+    payload = _build_sensitive_payload(analysis, filename, len(pdf_bytes), None if (dup or pdup) else chmac)
 
+    # ---------------- CLEARLY NON-LEGAL (per configured policy): mark NON-LEGAL, no SQL, no Review Queue
+    if non_legal_blocked:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        nl_id = str(uuid.uuid4())
+        policy = config.REJECTED_RETENTION_POLICY if config.REJECTED_RETENTION_POLICY in ("quarantine", "purge") else "quarantine"
+        timings = {k: round(v, 2) for k, v in analysis.get("timings_ms", {}).items()}
+        if policy == "quarantine":
+            payload_nl = {
+                **payload,
+                "status": "NON_LEGAL",
+                "protection_level": config.HOLD_PROTECTION_LEVEL,
+                "created_at": now_iso,
+                "updated_at": now_iso,
+                "timings_ms": timings,
+            }
+            ps.stage_pending(
+                pdf_bytes,
+                ks,
+                meta_payload=payload_nl,
+                sensitivity_level=level,
+                sensitivity_score=score,
+                pending_id=nl_id,
+            )
+            action = ps.handle_rejected_pending(
+                nl_id,
+                ks,
+                {
+                    "decision": "NON_LEGAL_BLOCKED",
+                    "reviewer": "SYSTEM_POLICY",
+                    "notes": f"Clearly non-legal ({payload.get('non_legal_subtype')}); excluded from SQL and Review Queue.",
+                    "at": now_iso,
+                },
+            )
+        else:
+            action = "purge"
+
+        db.add_audit(
+            nl_id,
+            "NON_LEGAL_BLOCKED",
+            vault.seal_blob(
+                {
+                    "subtype": payload.get("non_legal_subtype"),
+                    "retention_action": action,
+                    "in_sql_registry": False,
+                    "in_review_queue": False,
+                },
+                ks.metadata_key,
+                nl_id,
+                "audit",
+            ),
+        )
+        return {
+            "doc_id": nl_id,
+            "status": "NON_LEGAL",
+            "protection_level": config.HOLD_PROTECTION_LEVEL if action == "quarantine" else "NONE",
+            "recommended_protection": "NONE",
+            "in_sql_registry": False,
+            "in_review_queue": False,
+            "retention_action": action,
+            "seal": None,
+            "timings_ms": timings,
+            "flags": _public_flags(analysis),
+        }
+
+    # ---------------- STRICT GATE: Pending documents stay OUT of main SQL `documents` table
+    if needs_review:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        pending_id = str(uuid.uuid4())
+        with timer.stage("metadata_encrypt_ms"):
+            payload_pending = {
+                **payload,
+                "status": "PENDING_REVIEW",
+                "protection_level": config.HOLD_PROTECTION_LEVEL,
+                "created_at": now_iso,
+                "updated_at": now_iso,
+                "re_evaluations": [],
+            }
+        seal = ps.stage_pending(
+            pdf_bytes,
+            ks,
+            meta_payload=payload_pending,
+            sensitivity_level=level,
+            sensitivity_score=score,
+            pending_id=pending_id,
+        )
+        timings = {
+            **{k: v for k, v in analysis.get("timings_ms", {}).items() if k != "total_ms"},
+            **seal["timings_ms"],
+            **timer.stages_ms,
+        }
+        timings = {k: round(v, 2) for k, v in timings.items()}
+        payload_pending["timings_ms"] = timings
+        ps.update_pending_meta(pending_id, ks, payload_pending)
+        db.add_audit(
+            pending_id,
+            "HELD_FOR_REVIEW",
+            vault.seal_blob(
+                {
+                    "flags": _public_flags(analysis),
+                    "protection": config.HOLD_PROTECTION_LEVEL,
+                    "level": level,
+                    "staged_only": True,
+                },
+                ks.metadata_key,
+                pending_id,
+                "audit",
+            ),
+        )
+        timings["total_ms"] = round(sum(v for k, v in timings.items() if k != "total_ms"), 2)
+        return {
+            "doc_id": pending_id,
+            "status": "PENDING_REVIEW",
+            "protection_level": config.HOLD_PROTECTION_LEVEL,
+            "recommended_protection": analysis.get("computed_protection") or config.HOLD_PROTECTION_LEVEL,
+            "in_sql_registry": False,
+            "in_review_queue": True,
+            "seal": seal,
+            "timings_ms": timings,
+            "flags": _public_flags(analysis),
+        }
+
+    # ---------------- Approved / verified clean path -> final protection + SQL registry
+    protection = analysis["computed_protection"]
     seal = seal_document(pdf_bytes, ks, protection, level, score)
     doc_id = seal["doc_id"]
     try:
         d = analysis.get("display") or {}
         with timer.stage("metadata_encrypt_ms"):
-            blob = vault.seal_blob(
-                {
-                    "document_name": filename,
-                    "metadata": d.get("metadata") or {},
-                    "document_category": d.get("document_category"),
-                    "non_legal_subtype": d.get("non_legal_subtype"),
-                    "recommended_protection": analysis.get("computed_protection") or config.HOLD_PROTECTION_LEVEL,
-                    "breakdown": sens["breakdown"] if sens else {},
-                    "policy_floor_level": sens.get("policy_floor_level") if sens else None,
-                    "policy_reason": sens.get("policy_reason") if sens else None,
-                    "validation": analysis.get("validation")
-                    or {"reasons": _public_flags(analysis), "conflicts": [], "notes": [], "uncertain_items": []},
-                    "quality": {k: v for k, v in (analysis.get("quality") or {}).items() if k != "reasons"},
-                    "analysis_error": None if ok else analysis.get("error"),
-                    "analysis_mode": analysis.get("analysis_mode"),
-                },
-                ks.metadata_key,
-                doc_id,
-            )
+            blob = vault.seal_blob(payload, ks.metadata_key, doc_id)
         timings = {
             **{k: v for k, v in analysis.get("timings_ms", {}).items() if k != "total_ms"},
             **seal["timings_ms"],
@@ -211,22 +395,22 @@ def store_analysis(analysis: dict, pdf_bytes: bytes, ks, allow_duplicate: bool =
         db.insert_document(
             {
                 "doc_id": doc_id,
-                "status": status,
+                "status": "ACTIVE",
                 "document_type": d.get("doc_type"),
                 "case_type": d.get("case_type"),
-                "is_legal_document": int(bool(d.get("is_legal"))) if ok else None,
+                "is_legal_document": int(bool(d.get("is_legal"))),
                 "legal_confidence": d.get("legal_conf"),
-                "sensitivity_score": score if sens else None,
-                "sensitivity_level": level if sens else None,
+                "sensitivity_score": score,
+                "sensitivity_level": level,
                 "protection_level": protection,
-                "review_required": int(status == "PENDING_REVIEW"),
+                "review_required": 0,
                 "page_count": analysis.get("page_count"),
                 "extraction_summary": analysis.get("extraction_summary"),
-                "llm_used": 0,  # Preserved schema column; always 0 (LLM-free offline engine)
+                "llm_used": 0,
                 "timings_json": json.dumps(timings),
                 "plaintext_bytes": seal["sizes"]["plaintext"],
                 "stored_bytes": seal["sizes"]["stored_total"],
-                "content_hmac": None if dup else chmac,
+                "content_hmac": None if (dup or pdup) else chmac,
                 "kem_key_id": seal["kem_key_id"],
                 "sig_key_id": seal["sig_key_id"],
                 "manifest_sha256": seal["manifest_sha256"],
@@ -239,9 +423,9 @@ def store_analysis(analysis: dict, pdf_bytes: bytes, ks, allow_duplicate: bool =
         )
         db.add_audit(
             doc_id,
-            "HELD_FOR_REVIEW" if status == "PENDING_REVIEW" else "PROCESSED",
+            "PROCESSED",
             vault.seal_blob(
-                {"flags": _public_flags(analysis), "protection": protection, "level": level},
+                {"flags": [], "protection": protection, "level": level},
                 ks.metadata_key,
                 doc_id,
                 "audit",
@@ -255,11 +439,13 @@ def store_analysis(analysis: dict, pdf_bytes: bytes, ks, allow_duplicate: bool =
         raise
     return {
         "doc_id": doc_id,
-        "status": status,
+        "status": "ACTIVE",
         "protection_level": protection,
+        "recommended_protection": protection,
+        "in_sql_registry": True,
         "seal": seal,
         "timings_ms": timings,
-        "flags": _public_flags(analysis),
+        "flags": [],
     }
 
 
@@ -269,21 +455,110 @@ def process_pdf(pdf_bytes: bytes, ks, allow_duplicate: bool = False, filename: s
     return {"analysis": analysis, "stored": stored}
 
 
-# ============================================================================ retrieval
+# ============================================================================ retrieval & review queue
+def list_pending_reviews(ks) -> list[dict]:
+    """List pending documents from encrypted temporary staging (and any legacy DB PENDING_REVIEW rows)."""
+    staged = []
+    for item in ps.list_pending(ks):
+        staged.append(
+            {
+                "doc_id": item["doc_id"],
+                "status": "PENDING_REVIEW",
+                "source": "pending_staging",
+                "document_name": item.get("document_name") or f"{item['doc_id'][:8]}.pdf",
+                "plaintext_bytes": item.get("plaintext_bytes") or 0,
+                "document_type": item.get("document_type") or "Unknown",
+                "case_type": item.get("case_type") or "UNCERTAIN",
+                "sensitivity_score": item.get("sensitivity_score") or 0,
+                "sensitivity_level": item.get("sensitivity_level") or "UNKNOWN",
+                "protection_level": item.get("protection_level") or config.HOLD_PROTECTION_LEVEL,
+                "recommended_protection": item.get("recommended_protection") or config.HOLD_PROTECTION_LEVEL,
+                "created_at": item.get("created_at") or "",
+                "sensitive": item,
+            }
+        )
+    # Include any pre-existing legacy DB rows still in PENDING_REVIEW for backward compatibility
+    for r in db.list_documents(status="PENDING_REVIEW"):
+        try:
+            s = vault.open_blob(r["sensitive_blob"], ks.metadata_key, r["doc_id"])
+        except Exception:
+            s = {}
+        staged.append(
+            {
+                "doc_id": r["doc_id"],
+                "status": r["status"],
+                "source": "sql_legacy",
+                "document_name": s.get("document_name") or f"{r['doc_id'][:8]}.pdf",
+                "plaintext_bytes": r.get("plaintext_bytes") or 0,
+                "document_type": r.get("document_type") or "Unknown",
+                "case_type": r.get("case_type") or "UNCERTAIN",
+                "sensitivity_score": r.get("sensitivity_score") or 0,
+                "sensitivity_level": r.get("sensitivity_level") or "UNKNOWN",
+                "protection_level": r.get("protection_level") or config.HOLD_PROTECTION_LEVEL,
+                "recommended_protection": s.get("recommended_protection") or r.get("protection_level") or "PQC",
+                "created_at": r.get("created_at") or "",
+                "sensitive": s,
+            }
+        )
+    staged.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    return staged
+
+
 def get_record(doc_id: str, ks) -> dict:
-    """Registry row with its encrypted section decrypted (key required)."""
+    """Registry or staged pending record with encrypted metadata decrypted (key required)."""
     row = db.get_document(doc_id)
-    if row is None:
-        raise KeyError(doc_id)
-    row["sensitive"] = vault.open_blob(row["sensitive_blob"], ks.metadata_key, doc_id)
-    return row
+    if row is not None:
+        row["sensitive"] = vault.open_blob(row["sensitive_blob"], ks.metadata_key, doc_id)
+        return row
+    pend = ps.get_pending(doc_id, ks)
+    if pend is not None:
+        return {
+            "doc_id": doc_id,
+            "status": pend.get("status", "PENDING_REVIEW"),
+            "document_type": pend.get("document_type"),
+            "case_type": pend.get("case_type"),
+            "is_legal_document": int(bool(pend.get("is_legal_document"))),
+            "legal_confidence": pend.get("legal_confidence"),
+            "sensitivity_score": pend.get("sensitivity_score"),
+            "sensitivity_level": pend.get("sensitivity_level"),
+            "protection_level": pend.get("protection_level", config.HOLD_PROTECTION_LEVEL),
+            "review_required": 1,
+            "plaintext_bytes": pend.get("plaintext_bytes"),
+            "page_count": pend.get("page_count"),
+            "extraction_summary": pend.get("extraction_summary"),
+            "created_at": pend.get("created_at", ""),
+            "updated_at": pend.get("updated_at", ""),
+            "sensitive": pend,
+            "_in_pending_staging": True,
+        }
+    raise KeyError(doc_id)
 
 
 def decrypt_document(doc_id: str, ks, purpose: str = "access") -> tuple:
-    """Verify-then-decrypt with auditing. purpose='review' may open PENDING_REVIEW documents."""
+    """Verify-then-decrypt with auditing. purpose='review' may open pending documents."""
     row = db.get_document(doc_id)
     if row is None:
-        raise KeyError(doc_id)
+        pend = ps.get_pending(doc_id, ks)
+        if pend is None:
+            raise KeyError(doc_id)
+        if purpose != "review":
+            raise PermissionError("Document is awaiting human approval — resolve it in the Review Queue first.")
+        try:
+            plaintext, report = ps.open_pending_pdf(doc_id, ks)
+        except SecurityError as e:
+            db.add_audit(
+                doc_id,
+                "DECRYPT_FAILED_INTEGRITY",
+                vault.seal_blob({"error": str(e), "staged": True}, ks.metadata_key, doc_id, "audit"),
+            )
+            raise
+        db.add_audit(
+            doc_id,
+            "DECRYPT_OK",
+            vault.seal_blob({"purpose": purpose, "staged": True}, ks.metadata_key, doc_id, "audit"),
+        )
+        return plaintext, report
+
     if row["status"] == "PENDING_REVIEW" and purpose != "review":
         raise PermissionError("Document is held for human review — resolve it in the Review Queue first.")
     if row["status"] == "REJECTED" and purpose != "review":
@@ -301,6 +576,193 @@ def decrypt_document(doc_id: str, ks, purpose: str = "access") -> tuple:
     return plaintext, report
 
 
+def _review_staged_pending(
+    pend: dict,
+    ks,
+    decision: str,
+    reviewer: str,
+    notes: str,
+    final_case_type: str | None,
+    final_level: str | None,
+    reeval_mode: str | None,
+) -> dict:
+    doc_id = pend["doc_id"]
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    if decision == "RE_EVALUATE":
+        db.add_audit(
+            doc_id,
+            "REVIEW_RE_EVALUATION_REQUESTED",
+            vault.seal_blob(
+                {"reviewer": reviewer, "notes": notes, "mode": reeval_mode or "rules"},
+                ks.metadata_key,
+                doc_id,
+                "audit",
+            ),
+        )
+        plaintext, _ = ps.open_pending_pdf(doc_id, ks)
+        refreshed = analyze_pdf(plaintext, mode=reeval_mode)
+        history = list(pend.get("re_evaluations") or [])
+        history.append({"requested_by": reviewer, "notes": notes, "mode": reeval_mode or "rules", "at": now_iso})
+        new_payload = _build_sensitive_payload(
+            refreshed,
+            pend.get("document_name"),
+            len(plaintext),
+            pend.get("content_hmac"),
+        )
+        new_payload.update(
+            {
+                "status": "PENDING_REVIEW",
+                "protection_level": config.HOLD_PROTECTION_LEVEL,
+                "created_at": pend.get("created_at") or now_iso,
+                "updated_at": now_iso,
+                "timings_ms": refreshed.get("timings_ms") or {},
+                "re_evaluations": history,
+                "review": {"decision": "RE_EVALUATE", "reviewer": reviewer, "notes": notes, "at": now_iso},
+            }
+        )
+        ps.update_pending_meta(doc_id, ks, new_payload)
+        db.add_audit(
+            doc_id,
+            "RE_EVALUATION_COMPLETED",
+            vault.seal_blob(
+                {
+                    "flags": _public_flags(refreshed),
+                    "level": new_payload["sensitivity_level"],
+                    "score": new_payload["sensitivity_score"],
+                },
+                ks.metadata_key,
+                doc_id,
+                "audit",
+            ),
+        )
+        return {
+            "doc_id": doc_id,
+            "status": "PENDING_REVIEW",
+            "decision": "RE_EVALUATE",
+            "in_sql_registry": False,
+            "analysis": refreshed,
+        }
+
+    if decision == "REJECT":
+        rejection_rec = {"decision": "REJECT", "reviewer": reviewer, "notes": notes, "at": now_iso}
+        retention_action = ps.handle_rejected_pending(doc_id, ks, rejection_rec)
+        db.add_audit(
+            doc_id,
+            "REVIEW_REJECTED",
+            vault.seal_blob(
+                {
+                    "reviewer": reviewer,
+                    "notes": notes,
+                    "retention_action": retention_action,
+                    "in_sql_registry": False,
+                },
+                ks.metadata_key,
+                doc_id,
+                "audit",
+            ),
+        )
+        return {
+            "doc_id": doc_id,
+            "status": "REJECTED",
+            "decision": "REJECT",
+            "retention_action": retention_action,
+            "in_sql_registry": False,
+        }
+
+    # APPROVE -> verify pending PDF, seal with sensitivity-based final protection, insert into SQL registry
+    plaintext, _ = ps.open_pending_pdf(doc_id, ks)
+    computed_level = pend.get("sensitivity_level") or "UNKNOWN"
+    effective_level = final_level or computed_level
+    effective_case = final_case_type or pend.get("case_type") or "UNCERTAIN"
+    if pend.get("analysis_error") and not final_level:
+        final_protection = config.HOLD_PROTECTION_LEVEL
+    elif effective_level in config.PQC_REQUIRED_LEVELS:
+        final_protection = "PQC"
+    else:
+        final_protection = "STANDARD"
+
+    score = int(pend.get("sensitivity_score") or 0)
+    seal = seal_document(plaintext, ks, final_protection, effective_level, score, doc_id=doc_id)
+    try:
+        blob_data = {k: v for k, v in pend.items() if k not in ("doc_id", "folder")}
+        blob_data["status"] = "APPROVED"
+        blob_data["protection_level"] = final_protection
+        blob_data["review"] = {
+            "decision": "APPROVE",
+            "reviewer": reviewer,
+            "notes": notes,
+            "final_case_type": final_case_type,
+            "final_level": final_level,
+            "at": now_iso,
+        }
+        blob = vault.seal_blob(blob_data, ks.metadata_key, doc_id)
+        timings = {**(pend.get("timings_ms") or {}), **seal["timings_ms"]}
+        timings = {k: round(v, 2) for k, v in timings.items()}
+        db.insert_document(
+            {
+                "doc_id": doc_id,
+                "status": "APPROVED",
+                "document_type": pend.get("document_type"),
+                "case_type": effective_case,
+                "is_legal_document": int(bool(pend.get("is_legal_document"))),
+                "legal_confidence": pend.get("legal_confidence"),
+                "sensitivity_score": score,
+                "sensitivity_level": computed_level,
+                "protection_level": final_protection,
+                "review_required": 1,
+                "review_decision": "APPROVE",
+                "final_case_type": final_case_type,
+                "final_sensitivity_level": final_level,
+                "reviewed_at": now_iso,
+                "page_count": pend.get("page_count"),
+                "extraction_summary": pend.get("extraction_summary"),
+                "llm_used": 0,
+                "timings_json": json.dumps(timings),
+                "plaintext_bytes": seal["sizes"]["plaintext"],
+                "stored_bytes": seal["sizes"]["stored_total"],
+                "content_hmac": pend.get("content_hmac"),
+                "kem_key_id": seal["kem_key_id"],
+                "sig_key_id": seal["sig_key_id"],
+                "manifest_sha256": seal["manifest_sha256"],
+                "ciphertext_sha256": seal["ciphertext_sha256"],
+                "software_version": config.SOFTWARE_VERSION,
+                "sensitive_blob": blob,
+                "created_at": pend.get("created_at") or seal["created_at"],
+                "updated_at": now_iso,
+            }
+        )
+        db.add_audit(
+            doc_id,
+            "REVIEW_APPROVED",
+            vault.seal_blob(
+                {
+                    "reviewer": reviewer,
+                    "notes": notes,
+                    "final_level": final_level,
+                    "final_case_type": final_case_type,
+                    "protection": final_protection,
+                },
+                ks.metadata_key,
+                doc_id,
+                "audit",
+            ),
+        )
+        ps.remove_pending(doc_id)
+    except BaseException:
+        shutil.rmtree(seal["folder"], ignore_errors=True)
+        raise
+
+    return {
+        "doc_id": doc_id,
+        "status": "APPROVED",
+        "decision": "APPROVE",
+        "protection_level": final_protection,
+        "in_sql_registry": True,
+        "seal": seal,
+    }
+
+
 def review_document(
     doc_id: str,
     ks,
@@ -316,6 +778,18 @@ def review_document(
         raise ValueError("decision must be APPROVE, REJECT, or RE_EVALUATE")
     if not reviewer or not reviewer.strip():
         raise ValueError("reviewer name is required")
+    reviewer_clean = reviewer.strip()
+
+    row = db.get_document(doc_id)
+    if row is None:
+        pend = ps.get_pending(doc_id, ks)
+        if pend is None:
+            raise KeyError(doc_id)
+        return _review_staged_pending(
+            pend, ks, decision, reviewer_clean, notes, final_case_type, final_level, reeval_mode
+        )
+
+    # Legacy SQL PENDING_REVIEW row path (backward compatibility)
     rec = get_record(doc_id, ks)
     if rec["status"] != "PENDING_REVIEW":
         raise ValueError(f"document is not pending review (status={rec['status']})")
@@ -327,7 +801,7 @@ def review_document(
             doc_id,
             "REVIEW_RE_EVALUATION_REQUESTED",
             vault.seal_blob(
-                {"reviewer": reviewer.strip(), "notes": notes, "mode": reeval_mode or "rules"},
+                {"reviewer": reviewer_clean, "notes": notes, "mode": reeval_mode or "rules"},
                 ks.metadata_key,
                 doc_id,
                 "audit",
@@ -335,43 +809,23 @@ def review_document(
         )
         plaintext, _ = open_document(doc_id, ks, expected_protection=rec["protection_level"])
         refreshed = analyze_pdf(plaintext, mode=reeval_mode)
-        ok = refreshed["ok"]
-        sens = refreshed.get("sensitivity")
-        d = refreshed.get("display") or {}
         history = list(blob.get("re_evaluations") or [])
-        history.append({"requested_by": reviewer.strip(), "notes": notes, "mode": reeval_mode or "rules", "at": now_iso})
+        history.append({"requested_by": reviewer_clean, "notes": notes, "mode": reeval_mode or "rules", "at": now_iso})
         new_blob = {
-            "document_name": blob.get("document_name"),
-            "metadata": d.get("metadata") or {},
-            "document_category": d.get("document_category"),
-            "non_legal_subtype": d.get("non_legal_subtype"),
-            "recommended_protection": refreshed.get("computed_protection") or config.HOLD_PROTECTION_LEVEL,
-            "breakdown": sens["breakdown"] if sens else {},
-            "policy_floor_level": sens.get("policy_floor_level") if sens else None,
-            "policy_reason": sens.get("policy_reason") if sens else None,
-            "validation": refreshed.get("validation")
-            or {"reasons": _public_flags(refreshed), "conflicts": [], "notes": [], "uncertain_items": []},
-            "quality": {k: v for k, v in (refreshed.get("quality") or {}).items() if k != "reasons"},
-            "analysis_error": None if ok else refreshed.get("error"),
-            "analysis_mode": refreshed.get("analysis_mode"),
+            **_build_sensitive_payload(refreshed, blob.get("document_name"), len(plaintext), rec.get("content_hmac")),
             "re_evaluations": history,
-            "review": {
-                "decision": "RE_EVALUATE",
-                "reviewer": reviewer.strip(),
-                "notes": notes,
-                "at": now_iso,
-            },
+            "review": {"decision": "RE_EVALUATE", "reviewer": reviewer_clean, "notes": notes, "at": now_iso},
         }
-        level = sens["sensitivity_level"] if sens else "UNKNOWN"
-        score = sens["sensitivity_score"] if sens else 0
+        level = new_blob["sensitivity_level"]
+        score = new_blob["sensitivity_score"]
         db.update_reevaluation(
             doc_id,
-            d.get("doc_type"),
-            d.get("case_type"),
-            int(bool(d.get("is_legal"))) if ok else None,
-            d.get("legal_conf"),
-            score if sens else None,
-            level if sens else None,
+            new_blob["document_type"],
+            new_blob["case_type"],
+            int(new_blob["is_legal_document"]),
+            new_blob["legal_confidence"],
+            score if refreshed["ok"] else None,
+            level if refreshed["ok"] else None,
             config.HOLD_PROTECTION_LEVEL,
             1,
             "RE_EVALUATE",
@@ -388,11 +842,11 @@ def review_document(
                 "audit",
             ),
         )
-        return {"status": "PENDING_REVIEW", "decision": "RE_EVALUATE", "analysis": refreshed}
+        return {"doc_id": doc_id, "status": "PENDING_REVIEW", "decision": "RE_EVALUATE", "analysis": refreshed}
 
     blob["review"] = {
         "decision": decision,
-        "reviewer": reviewer.strip(),
+        "reviewer": reviewer_clean,
         "notes": notes,
         "final_case_type": final_case_type,
         "final_level": final_level,
@@ -412,7 +866,7 @@ def review_document(
         f"REVIEW_{decision}D" if decision == "REJECT" else "REVIEW_APPROVED",
         vault.seal_blob(
             {
-                "reviewer": reviewer.strip(),
+                "reviewer": reviewer_clean,
                 "notes": notes,
                 "final_level": final_level,
                 "final_case_type": final_case_type,
@@ -422,12 +876,12 @@ def review_document(
             "audit",
         ),
     )
-    return {"status": status, "decision": decision}
+    return {"doc_id": doc_id, "status": status, "decision": decision}
 
 
 def certificate_for(doc_id: str, ks) -> bytes:
     rec = get_record(doc_id, ks)
-    if rec["status"] in ("PENDING_REVIEW", "REJECTED"):
+    if rec.get("_in_pending_staging") or rec["status"] in ("PENDING_REVIEW", "REJECTED"):
         raise PermissionError(
             f"Certificate generation blocked (status={rec['status']}): authorized human approval is required first."
         )

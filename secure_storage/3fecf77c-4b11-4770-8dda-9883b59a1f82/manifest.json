@@ -1,0 +1,19 @@
+{
+  "manifest": {
+    "manifest_version": 2,
+    "doc_id": "3fecf77c-4b11-4770-8dda-9883b59a1f82",
+    "protection_level": "STANDARD",
+    "sensitivity_level": "MEDIUM",
+    "created_at": "2026-12-13T12:19:35.607793+00:00",
+    "sensitivity_score": 31,
+    "cipher": {
+      "alg": "AES-256-GCM",
+      "nonce": "IiUQ2UJPVBbyOmCk",
+      "aad_label": "judgment-doc/v2",
+      "ciphertext_sha256": "7604d407c0c1bd1fdd2055a35f7f64e8fe1b25698ddb7b14c32a8003e59a6ea3",
+      "ciphertext_len": 762482,
+      "plaintext_len": 762466
+    }
+  },
+  "signature": null
+}

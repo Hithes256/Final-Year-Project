@@ -473,15 +473,15 @@
   },
   "safety": {
     "documents": 38,
-    "held": 28,
+    "held": 3,
     "silent_under_protected": [],
-    "wrong_but_held": 1,
+    "wrong_but_held": 0,
     "wrong_total": 1,
-    "right_but_held": 27,
+    "right_but_held": 3,
     "right_total": 37,
-    "hold_rate": 0.7368421052631579,
-    "error_capture_rate": 1.0,
-    "hold_precision": 0.03571428571428571,
+    "hold_rate": 0.07894736842105263,
+    "error_capture_rate": 0.0,
+    "hold_precision": 0.0,
     "under_protection_rate": 0.0,
     "routing_computed": {
       "labels": [
@@ -537,41 +537,41 @@
         "PQC"
       ],
       "n": 38,
-      "accuracy": 0.7105263157894737,
+      "accuracy": 0.9210526315789473,
       "per_class": {
         "STANDARD": {
           "precision": 1.0,
-          "recall": 0.47619047619047616,
-          "f1": 0.6451612903225806,
+          "recall": 0.8571428571428571,
+          "f1": 0.923076923076923,
           "support": 21,
-          "tp": 10,
+          "tp": 18,
           "fp": 0,
-          "fn": 11
+          "fn": 3
         },
         "PQC": {
-          "precision": 0.6071428571428571,
+          "precision": 0.85,
           "recall": 1.0,
-          "f1": 0.7555555555555554,
+          "f1": 0.9189189189189189,
           "support": 17,
           "tp": 17,
-          "fp": 11,
+          "fp": 3,
           "fn": 0
         }
       },
       "macro_avg": {
-        "precision": 0.8035714285714286,
-        "recall": 0.7380952380952381,
-        "f1": 0.700358422939068
+        "precision": 0.925,
+        "recall": 0.9285714285714286,
+        "f1": 0.9209979209979209
       },
       "weighted_avg": {
-        "precision": 0.8242481203007518,
-        "recall": 0.7105263157894737,
-        "f1": 0.694548198453122
+        "precision": 0.9328947368421053,
+        "recall": 0.9210526315789473,
+        "f1": 0.9212167633220263
       },
       "confusion_matrix": [
         [
-          10,
-          11
+          18,
+          3
         ],
         [
           0,
@@ -580,7 +580,7 @@
       ]
     },
     "pqc_routing_accuracy": 1.0,
-    "effective_protection_accuracy": 0.7105263157894737
+    "effective_protection_accuracy": 0.9210526315789473
   },
   "by_difficulty": {
     "adversarial": {
@@ -593,63 +593,63 @@
       "n": 27,
       "case_type_acc": 1.0,
       "level_exact": 0.9629629629629629,
-      "held_rate": 0.7777777777777778
+      "held_rate": 0.0
     },
     "hard": {
       "n": 8,
       "case_type_acc": 1.0,
       "level_exact": 1.0,
-      "held_rate": 0.875
+      "held_rate": 0.375
     }
   },
   "timing_ms": {
     "extraction_ocr_ms": {
-      "mean": 29.31,
-      "median": 1.6349999999999998,
-      "p95": 507.14,
-      "max": 538.99,
+      "mean": 43.05131578947368,
+      "median": 2.255,
+      "p95": 748.39,
+      "max": 795.7,
       "n": 38
     },
     "quality_ms": {
-      "mean": 0.01368421052631579,
-      "median": 0.01,
+      "mean": 0.022105263157894735,
+      "median": 0.02,
       "p95": 0.03,
-      "max": 0.03,
+      "max": 0.06,
       "n": 38
     },
     "rule_intelligence_ms": {
-      "mean": 1.9605263157894737,
-      "median": 1.78,
-      "p95": 3.75,
-      "max": 7.09,
+      "mean": 9.997894736842106,
+      "median": 9.345,
+      "p95": 13.87,
+      "max": 18.94,
       "n": 38
     },
     "scoring_ms": {
-      "mean": 2.329473684210526,
-      "median": 2.21,
-      "p95": 3.86,
-      "max": 4.49,
+      "mean": 3.5105263157894737,
+      "median": 3.315,
+      "p95": 5.99,
+      "max": 6.38,
       "n": 38
     },
     "validation_ms": {
-      "mean": 0.13052631578947368,
-      "median": 0.125,
-      "p95": 0.19,
-      "max": 0.23,
+      "mean": 0.21026315789473685,
+      "median": 0.2,
+      "p95": 0.34,
+      "max": 0.37,
       "n": 38
     },
     "total_ms": {
-      "mean": 33.791842105263164,
-      "median": 5.88,
-      "p95": 511.61,
-      "max": 543.08,
+      "mean": 56.84921052631579,
+      "median": 14.965,
+      "p95": 764.48,
+      "max": 809.11,
       "n": 38
     },
     "wall_clock_per_document_s": {
-      "mean": 0.033812357896271066,
-      "median": 0.005902750010136515,
-      "p95": 0.5116364000132307,
-      "max": 0.5431062999996357,
+      "mean": 0.05687800789631805,
+      "median": 0.014983800007030368,
+      "p95": 0.7645109000150114,
+      "max": 0.8091404999722727,
       "n": 38
     }
   },

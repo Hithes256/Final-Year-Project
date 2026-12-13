@@ -46,6 +46,7 @@ if files and st.button(f"Process {len(files)} document(s)", type="primary"):
                 {
                     "file": f.name,
                     "result": s["status"],
+                    "in_sql_registry": s.get("in_sql_registry", True),
                     "doc_id": s["doc_id"],
                     "document_type": (a.get("display") or {}).get("doc_type"),
                     "case_type": (a.get("display") or {}).get("case_type"),
